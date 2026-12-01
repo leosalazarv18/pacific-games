@@ -14,6 +14,9 @@ A fullstack sportsbook **demo** for a developer portfolio: an Expo (React Native
 - Match page: live clock, pitch/court tracker, markets, and football stats and timeline
 - Bet slip: singles and combos, odds-change confirmation, suspended markets, booking codes
 - Demo accounts (18+ confirmation), coin wallet, daily bonus, activity ledger, bet history
+- Responsive layout: phone-first, with a centred column on tablets and desktop browsers
+
+More screens are in [`docs/screenshots`](docs/screenshots).
 
 ## Stack
 | Layer | Tech |
@@ -58,21 +61,29 @@ cd mobile && npm run typecheck
 mobile/src
   app/          screens (file-based routes)
   components/   UI and original SVG artwork
-  lib/          API client, auth, live feed and bet slip state
+  lib/          API client, auth, live feed, bet slip state, design tokens (theme.ts)
 server/src
-  engine.ts     match simulation        odds.ts    pricing and grading
-  bets.ts       placement, settlement   auth.ts    accounts and sessions
-  wallet.ts     coins and daily bonus   app.ts     HTTP routes
+  engine.ts     match simulation        odds.ts       pricing and grading
+  bets.ts       placement, settlement   auth.ts       accounts and sessions
+  wallet.ts     coins and daily bonus   app.ts        HTTP routes
+  rules.ts      shared limits           rateLimit.ts  sign-in and booking-code limiter
   types.ts      API contract, shared with the app as types only
 ```
 
 Design decisions worth discussing in an interview:
 - **The server sets the price.** Odds sent by the app are only compared; any change returns `409 odds_changed`.
-- **Money-safe habits.** Coins are integer cents; debits and payouts run in transactions with a ledger entry;
+- **Money-safe habits.** Coins are integer cents; debits, payouts and refunds run in transactions with a ledger entry;
   a database check blocks negative balances; settlement pays a coupon only once.
+- **Void legs, not stuck bets.** A leg the server cannot grade is void: it counts at 1.00 and the rest of the
+  combo is repriced; an all-void coupon refunds the stake. Settlement never throws on bad data.
+- **One set of rules.** `server/src/rules.ts` (stake limits, bonuses, combo rounding) is imported by both the API
+  and the app, so client checks and server checks cannot drift apart.
 - **Pricing model.** Football uses a Poisson model on remaining time and score; basketball uses a normal
   approximation. Markets suspend after goals and near full time. It is a simulation, not a real trading model.
 - **Security basics.** scrypt password hashes, hashed session tokens, rate-limited sign-in, SecureStore on device.
+  Unknown usernames are checked against a dummy hash so timing does not reveal which accounts exist.
+- **Design tokens.** Screens use colour roles (`ink`, `primary`, `positive`...) from `theme.ts`, never raw values;
+  every text/background pair meets WCAG AA contrast.
 
 ## API
 | Method | Path | Auth |

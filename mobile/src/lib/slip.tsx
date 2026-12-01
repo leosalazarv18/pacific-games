@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
 import { useMatches } from './matches';
+import { MAX_LEGS } from './rules';
 import type { Match, Pick } from './types';
 
 export interface SlipLine extends Pick {
@@ -35,43 +36,54 @@ function describe(match: Match, marketId: string, selectionId: string, odds?: nu
   };
 }
 
+/** Latest price for a stored line, or null while its market is suspended or gone. */
+function currentPrice(matches: Match[], line: Stored): number | null {
+  const market = matches.find((m) => m.id === line.matchId)?.markets.find((m) => m.id === line.marketId);
+  if (!market || market.locked) return null;
+  return market.selections.find((s) => s.id === line.selectionId)?.odds ?? null;
+}
+
 export function SlipProvider({ children }: { children: ReactNode }) {
   const { matches } = useMatches();
   const [stored, setStored] = useState<Stored[]>([]);
 
-  const lines = useMemo<SlipLine[]>(() => stored.map((line) => {
-    const market = matches.find((m) => m.id === line.matchId)?.markets.find((m) => m.id === line.marketId);
-    const selection = market && !market.locked ? market.selections.find((s) => s.id === line.selectionId) : undefined;
-    return { ...line, current: selection?.odds ?? null };
-  }), [stored, matches]);
+  const lines = useMemo<SlipLine[]>(
+    () => stored.map((line) => ({ ...line, current: currentPrice(matches, line) })), [stored, matches]);
 
   const has = useCallback((matchId: string, marketId: string, selectionId: string) =>
     stored.some((l) => l.matchId === matchId && l.marketId === marketId && l.selectionId === selectionId), [stored]);
 
-  const value: SlipState = {
-    lines, has,
-    toggle(match, marketId, selectionId) {
-      setStored((current) => {
-        const others = current.filter((l) => l.matchId !== match.id);
-        const same = current.some((l) => l.matchId === match.id && l.marketId === marketId && l.selectionId === selectionId);
-        const next = same ? null : describe(match, marketId, selectionId);
-        // One selection per match, ten per coupon (the server enforces both).
-        return next && others.length < 10 ? [...others, next] : same ? others : current;
-      });
-    },
-    remove: (matchId) => setStored((current) => current.filter((l) => l.matchId !== matchId)),
-    clear: () => setStored([]),
-    acceptOdds: () => setStored(lines.map(({ current, ...line }) => ({ ...line, odds: current ?? line.odds }))),
-    load(picks) {
-      const next = picks.flatMap((p) => {
-        const match = matches.find((m) => m.id === p.matchId);
-        const line = match && describe(match, p.marketId, p.selectionId, p.odds);
-        return line ? [line] : [];
-      });
-      if (next.length) setStored(next);
-      return next.length;
-    },
-  };
+  const toggle = useCallback((match: Match, marketId: string, selectionId: string) => {
+    setStored((current) => {
+      const others = current.filter((l) => l.matchId !== match.id);
+      const same = current.some((l) => l.matchId === match.id && l.marketId === marketId && l.selectionId === selectionId);
+      if (same) return others;
+      const next = describe(match, marketId, selectionId);
+      // One selection per match, MAX_LEGS per coupon (the server enforces both).
+      return next && others.length < MAX_LEGS ? [...others, next] : current;
+    });
+  }, []);
+
+  const remove = useCallback((matchId: string) => setStored((current) => current.filter((l) => l.matchId !== matchId)), []);
+  const clear = useCallback(() => setStored([]), []);
+
+  // Works from the latest stored lines, so a pick added while the prompt was showing is kept.
+  const acceptOdds = useCallback(() => setStored((current) =>
+    current.map((line) => ({ ...line, odds: currentPrice(matches, line) ?? line.odds }))), [matches]);
+
+  const load = useCallback((picks: Pick[]) => {
+    const next = picks.flatMap((p) => {
+      const match = matches.find((m) => m.id === p.matchId);
+      const line = match && describe(match, p.marketId, p.selectionId, p.odds);
+      return line ? [line] : [];
+    });
+    if (next.length) setStored(next);
+    return next.length;
+  }, [matches]);
+
+  const value = useMemo<SlipState>(
+    () => ({ lines, has, toggle, remove, clear, acceptOdds, load }),
+    [lines, has, toggle, remove, clear, acceptOdds, load]);
 
   return <SlipContext.Provider value={value}>{children}</SlipContext.Provider>;
 }

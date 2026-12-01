@@ -4,6 +4,9 @@ import type { Match } from './types';
 export const coins = (cents: number) =>
   (cents / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
+/** Whole-coin amounts for headlines, e.g. "1,000". */
+export const wholeCoins = (cents: number) => Math.floor(cents / 100).toLocaleString('en-US');
+
 export function clockLabel(m: Match): string {
   if (m.status === 'finished') return 'Full time';
   const minutes = Math.floor(m.clock / 60);

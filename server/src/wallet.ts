@@ -1,10 +1,9 @@
 import { getUser } from './auth.ts';
 import { transaction, type Db } from './db.ts';
 import { ApiError } from './errors.ts';
+import { DAILY_BONUS, DAILY_BONUS_INTERVAL_MS as DAY } from './rules.ts';
 import type { Transaction } from './types.ts';
 
-export const DAILY_BONUS = 25_000; // 250.00 coins
-const DAY = 24 * 3600_000;
 
 export function getWallet(db: Db, userId: number) {
   const { last_bonus_at } = db.prepare('SELECT last_bonus_at FROM users WHERE id = ?').get(userId) as {

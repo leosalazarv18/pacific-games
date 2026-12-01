@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { comboOdds } from '@/lib/rules';
 import { useSlip } from '@/lib/slip';
 import { colors, layout } from '@/lib/theme';
 import { Header } from './Header';
@@ -24,7 +25,7 @@ export function Screen({ children, back }: { children: ReactNode; back?: boolean
 /** Only shown once the slip has selections; the menu still opens an empty slip to load booking codes. */
 function SlipButton() {
   const { lines } = useSlip();
-  const total = lines.reduce((t, l) => t * (l.current ?? l.odds), 1);
+  const total = comboOdds(lines.map((l) => l.current ?? l.odds));
   return (
     <View style={styles.fabLane}>
       <View style={styles.fabColumn}>

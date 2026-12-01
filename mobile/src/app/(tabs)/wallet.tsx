@@ -5,7 +5,9 @@ import { Screen } from '@/components/Screen';
 import { Button, Card, DemoNotice, Empty, SectionTitle } from '@/components/ui';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
-import { coins } from '@/lib/format';
+import { coins, wholeCoins } from '@/lib/format';
+import { useMatches } from '@/lib/matches';
+import { DAILY_BONUS, WELCOME_COINS } from '@/lib/rules';
 import { colors, fonts } from '@/lib/theme';
 import type { Transaction } from '@/lib/types';
 
@@ -17,6 +19,7 @@ const LABEL = {
 
 export default function Wallet() {
   const { user, token, setBalance, signOut } = useAuth();
+  const { serverTime } = useMatches();
   const [wallet, setWallet] = useState<WalletData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -44,7 +47,7 @@ export default function Wallet() {
   if (!user) {
     return (
       <Screen>
-        <Empty icon="wallet-outline" title="Your coin wallet" text="Create a demo account to get 1,000 free Pacific Coins.">
+        <Empty icon="wallet-outline" title="Your coin wallet" text={`Create a demo account to get ${wholeCoins(WELCOME_COINS)} free Pacific Coins.`}>
           <Button title="Join for free" onPress={() => router.push({ pathname: '/auth', params: { mode: 'register' } })} />
         </Empty>
         <DemoNotice />
@@ -52,7 +55,8 @@ export default function Wallet() {
     );
   }
 
-  const claimed = !!wallet && wallet.nextBonusAt > Date.now();
+  // Compare with the server clock, so a phone with the wrong time still unlocks the bonus correctly.
+  const claimed = !!wallet && wallet.nextBonusAt > serverTime;
   return (
     <Screen>
       <View style={styles.hero}>
@@ -66,7 +70,7 @@ export default function Wallet() {
           {claimed ? `Claimed. Next bonus ${new Date(wallet.nextBonusAt).toLocaleString('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit' })}.`
             : 'Free coins once every 24 hours.'}
         </Text>
-        <Button variant="secondary" title={claimed ? 'Claimed' : `Claim ${coins(wallet?.dailyBonus ?? 25_000)} coins`}
+        <Button variant="secondary" title={claimed ? 'Claimed' : `Claim ${coins(wallet?.dailyBonus ?? DAILY_BONUS)} coins`}
           onPress={claim} disabled={!wallet || claimed} busy={busy} />
       </Card>
       {error && <Text style={styles.error}>{error}</Text>}

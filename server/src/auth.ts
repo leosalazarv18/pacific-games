@@ -2,11 +2,11 @@ import { createHash, randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
 import { transaction, type Db } from './db.ts';
 import { ApiError } from './errors.ts';
+import { WELCOME_COINS } from './rules.ts';
 import type { User } from './types.ts';
 
 const scryptAsync = promisify(scrypt) as (password: string, salt: Buffer, length: number) => Promise<Buffer>;
 const SESSION_MS = 30 * 24 * 3600_000;
-export const WELCOME_COINS = 100_000; // stored in cents: 1,000.00 coins
 
 const sha256 = (value: string) => createHash('sha256').update(value).digest('hex');
 

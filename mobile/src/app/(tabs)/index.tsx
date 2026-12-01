@@ -8,8 +8,9 @@ import { Screen } from '@/components/Screen';
 import { DemoNotice, SectionTitle } from '@/components/ui';
 import Svg from 'react-native-svg';
 import { useAuth } from '@/lib/auth';
-import { startsIn } from '@/lib/format';
+import { startsIn, wholeCoins } from '@/lib/format';
 import { useMatches } from '@/lib/matches';
+import { DAILY_BONUS, WELCOME_COINS } from '@/lib/rules';
 import { colors, fonts } from '@/lib/theme';
 
 const STORIES: { label: string; ring: string; art: 'football' | 'basketball' | 'inky' | 'live'; href: Href }[] = [
@@ -20,7 +21,7 @@ const STORIES: { label: string; ring: string; art: 'football' | 'basketball' | '
 ];
 
 const BANNERS: { kind: BannerKind; kicker: string; title: string; cta: string; href: Href }[] = [
-  { kind: 'welcome', kicker: 'New players', title: '1,000 free\nPacific Coins', cta: 'Claim', href: { pathname: '/auth', params: { mode: 'register' } } },
+  { kind: 'welcome', kicker: 'New players', title: `${wholeCoins(WELCOME_COINS)} free\nPacific Coins`, cta: 'Claim', href: { pathname: '/auth', params: { mode: 'register' } } },
   { kind: 'matchday', kicker: 'Pacific Premier', title: 'Match day\nis live', cta: 'Watch now', href: '/live' },
   { kind: 'hoops', kicker: 'Ocean Hoops League', title: 'Courtside\naction', cta: 'See games', href: { pathname: '/sports', params: { sport: 'basketball' } } },
 ];
@@ -34,7 +35,7 @@ export default function Home() {
   const live = matches.filter((m) => m.status === 'live').slice(0, 2);
   const upcoming = matches.filter((m) => m.status === 'upcoming').sort((a, b) => a.startsAt - b.startsAt).slice(0, 6);
   const banners = BANNERS.map((b) => (b.kind === 'welcome' && user
-    ? { ...b, kicker: 'Every 24 hours', title: 'Daily tide\n250 coins', href: '/wallet' as Href }
+    ? { ...b, kicker: 'Every 24 hours', title: `Daily tide\n${wholeCoins(DAILY_BONUS)} coins`, href: '/wallet' as Href }
     : b));
 
   return (

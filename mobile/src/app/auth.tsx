@@ -7,6 +7,8 @@ import { LogoMark } from '@/components/art';
 import { close } from '@/components/Sheet';
 import { Button, Chips, DemoNotice } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
+import { wholeCoins } from '@/lib/format';
+import { WELCOME_COINS } from '@/lib/rules';
 import { colors, fonts, layout } from '@/lib/theme';
 
 export default function Auth() {
@@ -50,7 +52,7 @@ export default function Auth() {
           </Pressable>
           <LogoMark size={68} />
           <Text style={styles.title}>{joining ? 'Join Pacific Games' : 'Welcome back'}</Text>
-          <Text style={styles.subtitle}>{joining ? 'Start with 1,000 free Pacific Coins' : 'Sign in to your demo account'}</Text>
+          <Text style={styles.subtitle}>{joining ? `Start with ${wholeCoins(WELCOME_COINS)} free Pacific Coins` : 'Sign in to your demo account'}</Text>
         </View>
         <View style={styles.column}>
           <Chips value={mode} onChange={(v) => { setMode(v); setError(null); }}

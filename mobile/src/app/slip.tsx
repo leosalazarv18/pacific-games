@@ -6,7 +6,8 @@ import { close, Sheet } from '@/components/Sheet';
 import { Button, Card, Empty } from '@/components/ui';
 import { api, ApiError } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
-import { coins } from '@/lib/format';
+import { coins, wholeCoins } from '@/lib/format';
+import { comboOdds, MAX_STAKE, MIN_STAKE } from '@/lib/rules';
 import { useSlip } from '@/lib/slip';
 import { colors } from '@/lib/theme';
 import type { Bet, Pick } from '@/lib/types';
@@ -24,7 +25,7 @@ export default function BetSlip() {
   const [placed, setPlaced] = useState<Bet | null>(null);
 
   const stakeCents = Math.round((Number(stake) || 0) * 100);
-  const total = Math.round(slip.lines.reduce((t, l) => t * l.odds, 1) * 100) / 100;
+  const total = comboOdds(slip.lines.map((l) => l.odds));
   const closed = slip.lines.some((l) => l.current === null);
   const moved = slip.lines.some((l) => l.current !== null && l.current !== l.odds);
   const picks: Pick[] = slip.lines.map(({ matchId, marketId, selectionId, odds }) => ({ matchId, marketId, selectionId, odds }));
@@ -126,9 +127,10 @@ export default function BetSlip() {
             {!user ? <Button title="Sign in to place bet" onPress={() => router.push('/auth')} />
               : moved && !closed ? <Button variant="secondary" title="Accept new odds" onPress={slip.acceptOdds} />
               : <Button title="Place bet" onPress={place} busy={busy}
-                  disabled={closed || stakeCents < 100 || stakeCents > Math.min(user.balance, 1_000_000)} />}
+                  disabled={closed || stakeCents < MIN_STAKE || stakeCents > Math.min(user.balance, MAX_STAKE)} />}
             {user && stakeCents > user.balance && <Text style={styles.warn}>Not enough coins.</Text>}
-            {stakeCents < 100 && <Text style={styles.warn}>Minimum stake is 1 coin.</Text>}
+            {stakeCents < MIN_STAKE && <Text style={styles.warn}>Minimum stake is {wholeCoins(MIN_STAKE)} coin.</Text>}
+            {stakeCents > MAX_STAKE && <Text style={styles.warn}>Maximum stake is {wholeCoins(MAX_STAKE)} coins.</Text>}
           </Card>
           {feedback}
           {savedCode && <Text selectable style={styles.code}>Booking code: {savedCode}</Text>}

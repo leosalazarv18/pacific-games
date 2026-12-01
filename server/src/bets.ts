@@ -2,12 +2,10 @@ import { randomBytes } from 'node:crypto';
 import { getUser } from './auth.ts';
 import { transaction, type Db } from './db.ts';
 import { ApiError } from './errors.ts';
-import { comboOdds, gradeLeg } from './odds.ts';
+import { gradeLeg } from './odds.ts';
+import { comboOdds, MAX_LEGS, MAX_STAKE, MIN_STAKE } from './rules.ts';
 import type { Bet, BetLeg, Match, Pick } from './types.ts';
 
-export const MIN_STAKE = 100; // 1.00 coin
-export const MAX_STAKE = 1_000_000;
-export const MAX_LEGS = 10;
 
 export function parsePicks(value: unknown): Pick[] {
   if (!Array.isArray(value) || value.length < 1 || value.length > MAX_LEGS) {
@@ -37,7 +35,7 @@ export function placeBet(
   const picks = parsePicks(input.picks);
   const stake = Number(input.stake);
   if (!Number.isInteger(stake) || stake < MIN_STAKE || stake > MAX_STAKE) {
-    throw new ApiError(400, 'invalid_stake', 'Stake must be between 1 and 10,000 coins.');
+    throw new ApiError(400, 'invalid_stake', `Stake must be between ${MIN_STAKE / 100} and ${(MAX_STAKE / 100).toLocaleString('en-US')} coins.`);
   }
 
   // The server is the only authority on prices: never trust odds sent by the client.

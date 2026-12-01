@@ -128,8 +128,3 @@ export function gradeLeg(m: Match, marketId: string, selectionId: string): 'won'
   }
   return 'void';
 }
-
-/** Combined decimal odds of a coupon, rounded the same way at placement and settlement. */
-export function comboOdds(legOdds: number[]): number {
-  return Math.round(legOdds.reduce((total, odds) => total * odds, 1) * 100) / 100;
-}

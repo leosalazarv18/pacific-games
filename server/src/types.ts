@@ -1,4 +1,4 @@
-/** Shared API contract. The mobile app imports these types directly. */
+/** Shared API contract. The mobile app imports these types directly (type-only); shared values live in rules.ts. */
 export type Sport = 'football' | 'basketball';
 export type MatchStatus = 'upcoming' | 'live' | 'finished';
 export type Side = 'home' | 'away';

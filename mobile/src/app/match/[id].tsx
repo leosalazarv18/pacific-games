@@ -80,8 +80,8 @@ export default function MatchDetail() {
                   <Text style={styles.statValue}>{away}</Text>
                 </View>
                 <View style={styles.bar}>
-                  <View style={{ flex: share, backgroundColor: colors.ocean }} />
-                  <View style={{ flex: 1 - share, backgroundColor: colors.coral }} />
+                  <View style={{ flex: share, backgroundColor: colors.statHome }} />
+                  <View style={{ flex: 1 - share, backgroundColor: colors.statAway }} />
                 </View>
               </View>
             );
@@ -115,14 +115,14 @@ function TeamColumn({ match, side }: { match: Match; side: 'home' | 'away' }) {
 }
 
 const styles = StyleSheet.create({
-  board: { backgroundColor: colors.navy, paddingHorizontal: 14, paddingTop: 6, paddingBottom: 20, borderBottomLeftRadius: 24, borderBottomRightRadius: 24 },
-  league: { color: colors.teal, textAlign: 'center', fontWeight: '800', textTransform: 'uppercase', fontSize: 12 },
+  board: { backgroundColor: colors.ink, paddingHorizontal: 14, paddingTop: 6, paddingBottom: 20, borderBottomLeftRadius: 24, borderBottomRightRadius: 24 },
+  league: { color: colors.secondary, textAlign: 'center', fontWeight: '800', textTransform: 'uppercase', fontSize: 12 },
   row: { flexDirection: 'row', alignItems: 'center', marginTop: 12 },
   team: { flex: 1, alignItems: 'center', gap: 8 },
   teamName: { color: colors.white, fontWeight: '700', textAlign: 'center' },
   center: { alignItems: 'center', gap: 6, minWidth: 118 },
   score: { color: colors.white, fontFamily: fonts.display, fontSize: 46 },
-  clock: { color: colors.gold, fontWeight: '700', fontSize: 12 },
+  clock: { color: colors.highlight, fontWeight: '700', fontSize: 12 },
   cardTitle: { fontWeight: '800', color: colors.text, marginBottom: 10 },
   odds: { flexDirection: 'row', gap: 6 },
   statRow: { flexDirection: 'row', justifyContent: 'space-between' },

@@ -47,18 +47,18 @@ export function Header({ back }: { back?: boolean }) {
 }
 
 const styles = StyleSheet.create({
-  header: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.navy, paddingHorizontal: 14, paddingBottom: 10 },
-  round: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.navySoft, alignItems: 'center', justifyContent: 'center' },
+  header: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.ink, paddingHorizontal: 14, paddingBottom: 10 },
+  round: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.inkSoft, alignItems: 'center', justifyContent: 'center' },
   brand: { flexDirection: 'row', alignItems: 'center', gap: 7, flex: 1 },
   brandTop: { fontFamily: fonts.display, color: colors.white, fontSize: 19, lineHeight: 19 },
-  brandBottom: { fontFamily: fonts.display, color: colors.teal, fontSize: 19, lineHeight: 19 },
+  brandBottom: { fontFamily: fonts.display, color: colors.secondary, fontSize: 19, lineHeight: 19 },
   authRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  join: { backgroundColor: colors.coral, borderRadius: 20, paddingHorizontal: 16, minHeight: 38, justifyContent: 'center' },
-  joinText: { color: colors.navy, fontWeight: '800' },
+  join: { backgroundColor: colors.primary, borderRadius: 20, paddingHorizontal: 16, minHeight: 38, justifyContent: 'center' },
+  joinText: { color: colors.ink, fontWeight: '800' },
   signIn: { paddingHorizontal: 8, minHeight: 38, justifyContent: 'center' },
   signInText: { color: colors.white, fontWeight: '700' },
-  balance: { flexDirection: 'row', alignItems: 'center', gap: 7, backgroundColor: colors.navySoft, borderRadius: 20, paddingHorizontal: 10, minHeight: 38 },
-  coin: { width: 20, height: 20, borderRadius: 10, backgroundColor: colors.gold, alignItems: 'center', justifyContent: 'center' },
-  coinText: { color: colors.navy, fontWeight: '900', fontSize: 12 },
+  balance: { flexDirection: 'row', alignItems: 'center', gap: 7, backgroundColor: colors.inkSoft, borderRadius: 20, paddingHorizontal: 10, minHeight: 38 },
+  coin: { width: 20, height: 20, borderRadius: 10, backgroundColor: colors.highlight, alignItems: 'center', justifyContent: 'center' },
+  coinText: { color: colors.ink, fontWeight: '900', fontSize: 12 },
   balanceText: { color: colors.white, fontWeight: '800' },
 });

@@ -20,8 +20,8 @@ export function Button({ title, onPress, variant = 'primary', disabled, busy }: 
       onPress={onPress}
       style={({ pressed }) => [styles.button, styles[variant], (pressed || disabled || busy) && { opacity: 0.6 }]}
     >
-      {busy ? <ActivityIndicator color={colors.navy} />
-        : <Text style={[styles.buttonText, variant === 'ghost' && { color: colors.tealDark }]}>{title}</Text>}
+      {busy ? <ActivityIndicator color={colors.ink} />
+        : <Text style={[styles.buttonText, variant === 'ghost' && { color: colors.link }]}>{title}</Text>}
     </Pressable>
   );
 }
@@ -86,21 +86,21 @@ export function DemoNotice() {
 const styles = StyleSheet.create({
   card: { backgroundColor: colors.card, borderRadius: 16, padding: 14, marginHorizontal: 14, marginTop: 10 },
   button: { minHeight: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 22 },
-  primary: { backgroundColor: colors.coral },
-  secondary: { backgroundColor: colors.teal },
+  primary: { backgroundColor: colors.primary },
+  secondary: { backgroundColor: colors.secondary },
   ghost: { backgroundColor: 'transparent' },
-  buttonText: { color: colors.navy, fontSize: 16, fontWeight: '800' },
+  buttonText: { color: colors.ink, fontSize: 16, fontWeight: '800' },
   section: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginHorizontal: 16, marginTop: 22 },
   sectionTitle: { fontFamily: fonts.display, fontSize: 26, color: colors.text, textTransform: 'uppercase' },
-  sectionAction: { color: colors.tealDark, fontWeight: '700' },
+  sectionAction: { color: colors.link, fontWeight: '700' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginHorizontal: 14, marginTop: 12 },
   chip: { flexDirection: 'row', gap: 6, alignItems: 'center', backgroundColor: colors.card, borderRadius: 20, paddingHorizontal: 14, minHeight: 38 },
-  chipActive: { backgroundColor: colors.navy },
+  chipActive: { backgroundColor: colors.ink },
   chipText: { color: colors.muted, fontWeight: '700' },
   empty: { alignItems: 'center', gap: 8, padding: 36 },
   emptyTitle: { fontSize: 17, fontWeight: '800', color: colors.text, textAlign: 'center' },
   emptyText: { color: colors.muted, textAlign: 'center', lineHeight: 20 },
-  live: { backgroundColor: colors.coral, borderRadius: 5, paddingHorizontal: 7, paddingVertical: 2 },
-  liveText: { color: colors.navy, fontWeight: '900', fontSize: 11 },
+  live: { backgroundColor: colors.primary, borderRadius: 5, paddingHorizontal: 7, paddingVertical: 2 },
+  liveText: { color: colors.ink, fontWeight: '900', fontSize: 11 },
   notice: { color: colors.muted, fontSize: 12, lineHeight: 17, textAlign: 'center', margin: 22 },
 });

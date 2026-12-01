@@ -13,10 +13,10 @@ import { useMatches } from '@/lib/matches';
 import { colors, fonts } from '@/lib/theme';
 
 const STORIES: { label: string; ring: string; art: 'football' | 'basketball' | 'inky' | 'live'; href: Href }[] = [
-  { label: 'Live now', ring: colors.coral, art: 'live', href: '/live' },
-  { label: 'Football', ring: colors.teal, art: 'football', href: { pathname: '/sports', params: { sport: 'football' } } },
-  { label: 'Hoops', ring: colors.gold, art: 'basketball', href: { pathname: '/sports', params: { sport: 'basketball' } } },
-  { label: 'Free coins', ring: '#8E6CEF', art: 'inky', href: '/wallet' },
+  { label: 'Live now', ring: colors.primary, art: 'live', href: '/live' },
+  { label: 'Football', ring: colors.secondary, art: 'football', href: { pathname: '/sports', params: { sport: 'football' } } },
+  { label: 'Hoops', ring: colors.highlight, art: 'basketball', href: { pathname: '/sports', params: { sport: 'basketball' } } },
+  { label: 'Free coins', ring: colors.bonusRing, art: 'inky', href: '/wallet' },
 ];
 
 const BANNERS: { kind: BannerKind; kicker: string; title: string; cta: string; href: Href }[] = [
@@ -43,7 +43,7 @@ export default function Home() {
         {STORIES.map((story) => (
           <Pressable key={story.label} style={styles.story} onPress={() => router.navigate(story.href)} accessibilityRole="button">
             <View style={[styles.ring, { borderColor: story.ring }]}>
-              {story.art === 'live' ? <Ionicons name="radio" size={34} color={colors.coral} /> : (
+              {story.art === 'live' ? <Ionicons name="radio" size={34} color={colors.primary} /> : (
                 <Svg width={46} height={46} viewBox="0 0 100 100">
                   {story.art === 'inky' ? <Inky /> : <SportBall sport={story.art} x={50} y={50} r={44} />}
                 </Svg>
@@ -97,20 +97,20 @@ export default function Home() {
 const styles = StyleSheet.create({
   stories: { paddingHorizontal: 14, paddingVertical: 14, gap: 16 },
   story: { alignItems: 'center', width: 70, gap: 6 },
-  ring: { width: 66, height: 66, borderRadius: 33, borderWidth: 3, backgroundColor: colors.navy, alignItems: 'center', justifyContent: 'center' },
+  ring: { width: 66, height: 66, borderRadius: 33, borderWidth: 3, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
   storyText: { fontSize: 12, color: colors.text, fontWeight: '600' },
-  banner: { height: 270, borderRadius: 22, overflow: 'hidden', padding: 20, justifyContent: 'flex-end', backgroundColor: colors.navy },
-  kicker: { color: colors.gold, fontWeight: '800', textTransform: 'uppercase', fontSize: 12 },
+  banner: { height: 270, borderRadius: 22, overflow: 'hidden', padding: 20, justifyContent: 'flex-end', backgroundColor: colors.ink },
+  kicker: { color: colors.highlight, fontWeight: '800', textTransform: 'uppercase', fontSize: 12 },
   bannerTitle: { fontFamily: fonts.display, color: colors.white, fontSize: 42, lineHeight: 42, textTransform: 'uppercase', marginTop: 4 },
-  cta: { alignSelf: 'flex-start', backgroundColor: colors.coral, borderRadius: 20, paddingHorizontal: 22, paddingVertical: 10, marginTop: 12 },
-  ctaText: { color: colors.navy, fontWeight: '900' },
+  cta: { alignSelf: 'flex-start', backgroundColor: colors.primary, borderRadius: 20, paddingHorizontal: 22, paddingVertical: 10, marginTop: 12 },
+  ctaText: { color: colors.ink, fontWeight: '900' },
   dots: { flexDirection: 'row', justifyContent: 'center', gap: 6, marginTop: 10 },
-  dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: '#B8C9D4' },
-  dotActive: { width: 20, backgroundColor: colors.tealDark },
-  fixture: { width: 170, backgroundColor: colors.navy, borderRadius: 16, padding: 14, alignItems: 'center', gap: 10 },
-  fixtureLeague: { color: colors.teal, fontSize: 11, fontWeight: '800', textTransform: 'uppercase' },
+  dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.track },
+  dotActive: { width: 20, backgroundColor: colors.link },
+  fixture: { width: 170, backgroundColor: colors.ink, borderRadius: 16, padding: 14, alignItems: 'center', gap: 10 },
+  fixtureLeague: { color: colors.secondary, fontSize: 11, fontWeight: '800', textTransform: 'uppercase' },
   crests: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   vs: { color: colors.white, fontFamily: fonts.display, fontSize: 22 },
   fixtureTeams: { color: colors.white, textAlign: 'center', fontWeight: '700', fontSize: 13, lineHeight: 19, minHeight: 38 },
-  fixtureTime: { color: colors.gold, fontSize: 12, fontWeight: '700' },
+  fixtureTime: { color: colors.highlight, fontSize: 12, fontWeight: '700' },
 });

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, G, Line, Path, Rect } from 'react-native-svg';
-import { colors } from '@/lib/theme';
+import { artColors, colors } from '@/lib/theme';
 import type { Match } from '@/lib/types';
 import { SportBall } from './art';
 
@@ -14,14 +14,14 @@ export function PitchTracker({ match }: { match: Match }) {
   const football = match.sport === 'football';
   const x = 8 + match.ball.x * (W - 16);
   const y = 8 + match.ball.y * (H - 16);
-  const line = { stroke: '#FFFFFF', strokeOpacity: 0.7, strokeWidth: 1.5, fill: 'none' } as const;
+  const line = { stroke: colors.white, strokeOpacity: 0.7, strokeWidth: 1.5, fill: 'none' } as const;
   const labelLeft = match.ball.x > 0.5;
   return (
     <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)} style={styles.wrap}
       accessible accessibilityLabel={`${match[match.ball.side].name}: ${match.ball.action}`}>
       <Svg width={width} height={(width * H) / W} viewBox={`0 0 ${W} ${H}`}>
-        <Rect width={W} height={H} fill={football ? '#147D5C' : '#B8743A'} />
-        {football && [0, 2, 4, 6].map((i) => <Rect key={i} x={i * 40} width={40} height={H} fill="#FFFFFF" opacity={0.05} />)}
+        <Rect width={W} height={H} fill={football ? artColors.pitch : artColors.court} />
+        {football && [0, 2, 4, 6].map((i) => <Rect key={i} x={i * 40} width={40} height={H} fill={colors.white} opacity={0.05} />)}
         <Rect x={8} y={8} width={W - 16} height={H - 16} {...line} />
         <Line x1={W / 2} y1={8} x2={W / 2} y2={H - 8} {...line} />
         <Circle cx={W / 2} cy={H / 2} r={30} {...line} />
@@ -56,7 +56,7 @@ export function PitchTracker({ match }: { match: Match }) {
 
 const styles = StyleSheet.create({
   wrap: { overflow: 'hidden', borderRadius: 12 },
-  label: { position: 'absolute', backgroundColor: colors.navy, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 5, maxWidth: 150 },
+  label: { position: 'absolute', backgroundColor: colors.ink, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 5, maxWidth: 150 },
   team: { color: colors.white, fontWeight: '800', fontSize: 12 },
-  action: { color: colors.teal, fontSize: 11, fontWeight: '600' },
+  action: { color: colors.secondary, fontSize: 11, fontWeight: '600' },
 });

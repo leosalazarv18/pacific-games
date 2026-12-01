@@ -62,7 +62,7 @@ export default function Auth() {
             <>
               <Pressable style={styles.check} onPress={() => setAdult((v) => !v)} accessibilityRole="checkbox"
                 accessibilityState={{ checked: isAdult }}>
-                <Ionicons name={isAdult ? 'checkbox' : 'square-outline'} size={24} color={colors.tealDark} />
+                <Ionicons name={isAdult ? 'checkbox' : 'square-outline'} size={24} color={colors.link} />
                 <Text style={styles.checkText}>I am 18 or older and understand this is a demo with virtual coins.</Text>
               </Pressable>
               <Text style={styles.hint}>This is a demo, so don’t reuse a password from another account.</Text>
@@ -79,15 +79,15 @@ export default function Auth() {
 }
 
 const styles = StyleSheet.create({
-  hero: { backgroundColor: colors.navy, alignItems: 'center', paddingBottom: 22, borderBottomLeftRadius: 28, borderBottomRightRadius: 28 },
-  close: { position: 'absolute', right: 14, width: 40, height: 40, borderRadius: 20, backgroundColor: colors.navySoft, alignItems: 'center', justifyContent: 'center' },
+  hero: { backgroundColor: colors.ink, alignItems: 'center', paddingBottom: 22, borderBottomLeftRadius: 28, borderBottomRightRadius: 28 },
+  close: { position: 'absolute', right: 14, width: 40, height: 40, borderRadius: 20, backgroundColor: colors.inkSoft, alignItems: 'center', justifyContent: 'center' },
   title: { fontFamily: fonts.display, color: colors.white, fontSize: 34, textTransform: 'uppercase', marginTop: 12 },
-  subtitle: { color: colors.teal, fontWeight: '700' },
+  subtitle: { color: colors.secondary, fontWeight: '700' },
   form: { margin: 16, gap: 12 },
   label: { fontWeight: '700', color: colors.text, marginBottom: 5 },
   input: { backgroundColor: colors.card, borderRadius: 12, borderWidth: 1, borderColor: colors.line, height: 48, paddingHorizontal: 14, fontSize: 16, color: colors.text },
   check: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   checkText: { flex: 1, color: colors.text },
   hint: { color: colors.muted, fontSize: 12 },
-  error: { color: colors.coralDark, fontWeight: '700', textAlign: 'center' },
+  error: { color: colors.negative, fontWeight: '700', textAlign: 'center' },
 });

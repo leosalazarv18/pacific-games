@@ -30,14 +30,14 @@ export default function Menu() {
       <View style={styles.tiles}>
         {TILES.map((tile) => (
           <Pressable key={tile.label} style={styles.tile} onPress={() => go(tile.href)} accessibilityRole="button">
-            <Ionicons name={tile.icon} size={28} color={colors.coral} />
+            <Ionicons name={tile.icon} size={28} color={colors.primary} />
             <Text style={styles.label}>{tile.label}</Text>
           </Pressable>
         ))}
       </View>
       {ROWS.map((row) => (
         <Pressable key={row.label} style={styles.row} onPress={() => go(row.href)} accessibilityRole="button">
-          <Ionicons name={row.icon} size={22} color={colors.tealDark} />
+          <Ionicons name={row.icon} size={22} color={colors.link} />
           <Text style={[styles.label, { flex: 1 }]}>{row.label}</Text>
           <Ionicons name="chevron-forward" size={18} color={colors.muted} />
         </Pressable>

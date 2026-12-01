@@ -10,7 +10,7 @@ import { colors } from '@/lib/theme';
 import type { Bet } from '@/lib/types';
 
 const BADGE = {
-  open: { label: 'Open', bg: colors.gold }, won: { label: 'Won', bg: colors.teal }, lost: { label: 'Lost', bg: '#C9D6DF' },
+  open: { label: 'Open', bg: colors.highlight }, won: { label: 'Won', bg: colors.secondary }, lost: { label: 'Lost', bg: colors.neutral },
 };
 const MARK = { pending: '○', won: '✓', lost: '✕' };
 
@@ -47,7 +47,7 @@ export default function History() {
     <Screen>
       <Chips value={filter} onChange={setFilter} options={[{ value: 'open', label: 'Open' }, { value: 'settled', label: 'Settled' }]} />
       {error && <Text style={styles.error}>{error}</Text>}
-      {!visible && !error && <ActivityIndicator style={{ margin: 40 }} color={colors.tealDark} />}
+      {!visible && !error && <ActivityIndicator style={{ margin: 40 }} color={colors.link} />}
       {visible?.length === 0 && <Empty icon="receipt-outline" title={`No ${filter} bets`} text="Your coupons will show up here." />}
       {visible?.map((bet) => (
         <Card key={bet.id}>
@@ -80,9 +80,9 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   title: { fontWeight: '800', color: colors.text },
   small: { color: colors.muted, fontSize: 13, fontWeight: '500' },
-  badge: { overflow: 'hidden', borderRadius: 8, paddingHorizontal: 10, paddingVertical: 3, fontWeight: '900', fontSize: 12, color: colors.navy },
+  badge: { overflow: 'hidden', borderRadius: 8, paddingHorizontal: 10, paddingVertical: 3, fontWeight: '900', fontSize: 12, color: colors.ink },
   leg: { flexDirection: 'row', gap: 10, marginTop: 12 },
-  mark: { fontWeight: '900', color: colors.tealDark, width: 14 },
+  mark: { fontWeight: '900', color: colors.positive, width: 14 },
   footer: { borderTopWidth: 1, borderColor: colors.line, marginTop: 12, paddingTop: 10 },
-  error: { textAlign: 'center', color: colors.coralDark, margin: 16 },
+  error: { textAlign: 'center', color: colors.negative, margin: 16 },
 });

@@ -32,8 +32,8 @@ function SlipButton() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
-  fab: { position: 'absolute', right: 14, bottom: 14, flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.navy, borderRadius: 26, paddingHorizontal: 14, minHeight: 50, elevation: 6, boxShadow: '0 4px 14px rgba(7,26,47,0.3)' },
-  count: { minWidth: 24, height: 24, borderRadius: 12, backgroundColor: colors.teal, alignItems: 'center', justifyContent: 'center' },
-  countText: { color: colors.navy, fontWeight: '900' },
+  fab: { position: 'absolute', right: 14, bottom: 14, flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.ink, borderRadius: 26, paddingHorizontal: 14, minHeight: 50, elevation: 6, boxShadow: `0 4px 14px ${colors.shadow}` },
+  count: { minWidth: 24, height: 24, borderRadius: 12, backgroundColor: colors.secondary, alignItems: 'center', justifyContent: 'center' },
+  countText: { color: colors.ink, fontWeight: '900' },
   fabText: { color: colors.white, fontWeight: '800' },
 });

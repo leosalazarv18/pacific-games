@@ -15,9 +15,9 @@ export default function TabLayout() {
   return (
     <Tabs screenOptions={{
       headerShown: false,
-      tabBarActiveTintColor: colors.teal,
-      tabBarInactiveTintColor: '#9DB3C5',
-      tabBarStyle: { backgroundColor: colors.navy, borderTopColor: colors.navySoft },
+      tabBarActiveTintColor: colors.secondary,
+      tabBarInactiveTintColor: colors.onInkMuted,
+      tabBarStyle: { backgroundColor: colors.ink, borderTopColor: colors.inkSoft },
       tabBarLabelStyle: { fontWeight: '700' },
     }}>
       {TABS.map((tab) => (

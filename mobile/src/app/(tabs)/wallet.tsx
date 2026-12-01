@@ -76,7 +76,7 @@ export default function Wallet() {
               <Text style={styles.title}>{LABEL[t.type]}</Text>
               <Text style={styles.small}>{new Date(t.createdAt).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</Text>
             </View>
-            <Text style={[styles.amount, t.amount > 0 && { color: colors.tealDark }]}>{t.amount > 0 ? '+' : ''}{coins(t.amount)}</Text>
+            <Text style={[styles.amount, t.amount > 0 && { color: colors.positive }]}>{t.amount > 0 ? '+' : ''}{coins(t.amount)}</Text>
           </View>
         ))}
       </Card>
@@ -87,12 +87,12 @@ export default function Wallet() {
 }
 
 const styles = StyleSheet.create({
-  hero: { backgroundColor: colors.navy, alignItems: 'center', paddingVertical: 22, paddingHorizontal: 16, borderBottomLeftRadius: 24, borderBottomRightRadius: 24 },
-  heroLabel: { color: colors.teal, fontWeight: '700' },
+  hero: { backgroundColor: colors.ink, alignItems: 'center', paddingVertical: 22, paddingHorizontal: 16, borderBottomLeftRadius: 24, borderBottomRightRadius: 24 },
+  heroLabel: { color: colors.secondary, fontWeight: '700' },
   balance: { fontFamily: fonts.display, color: colors.white, fontSize: 60 },
   title: { fontWeight: '800', color: colors.text },
   small: { color: colors.muted, fontSize: 13, marginTop: 3, marginBottom: 8 },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 4 },
   amount: { fontWeight: '900', color: colors.text },
-  error: { textAlign: 'center', color: colors.coralDark, margin: 14, fontWeight: '700' },
+  error: { textAlign: 'center', color: colors.negative, margin: 14, fontWeight: '700' },
 });

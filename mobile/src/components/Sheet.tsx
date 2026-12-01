@@ -29,7 +29,7 @@ export function Sheet({ title, children, tall }: { title: string; children: Reac
 }
 
 const styles = StyleSheet.create({
-  backdrop: { flex: 1, backgroundColor: 'rgba(7,26,47,0.55)' },
+  backdrop: { flex: 1, backgroundColor: colors.scrim },
   sheet: { maxHeight: '90%', backgroundColor: colors.bg, borderTopLeftRadius: 26, borderTopRightRadius: 26, overflow: 'hidden' },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 18, paddingTop: 16, paddingBottom: 6 },
   title: { fontFamily: fonts.display, fontSize: 32, color: colors.text, textTransform: 'uppercase' },

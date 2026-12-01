@@ -52,7 +52,7 @@ const styles = StyleSheet.create({
   league: { flex: 1, textAlign: 'right', color: colors.muted, fontSize: 12 },
   team: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 32 },
   name: { fontSize: 15, fontWeight: '600', color: colors.text, flexShrink: 1 },
-  red: { backgroundColor: colors.coralDark, borderRadius: 3, paddingHorizontal: 4 },
+  red: { backgroundColor: colors.negative, borderRadius: 3, paddingHorizontal: 4 },
   redText: { color: colors.white, fontSize: 11, fontWeight: '800' },
   score: { fontSize: 18, fontWeight: '900', color: colors.text },
   market: { textAlign: 'center', color: colors.muted, fontSize: 12, marginTop: 8, marginBottom: 6 },

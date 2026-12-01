@@ -31,7 +31,7 @@ export function OddsButton({ match, market, selection }: { match: Match; market:
       {market.locked ? <Ionicons name="lock-closed" size={16} color={colors.muted} /> : (
         <Text style={[styles.odds, selected && styles.selectedText]}>
           {selection.odds.toFixed(2)}
-          {move && <Text style={{ color: move === 'up' ? colors.tealDark : colors.coralDark }}>{move === 'up' ? ' ▲' : ' ▼'}</Text>}
+          {move && <Text style={{ color: move === 'up' ? colors.positive : colors.negative }}>{move === 'up' ? ' ▲' : ' ▼'}</Text>}
         </Text>
       )}
       <Text numberOfLines={1} style={[styles.label, selected && styles.selectedText]}>{selection.label}</Text>
@@ -41,8 +41,8 @@ export function OddsButton({ match, market, selection }: { match: Match; market:
 
 const styles = StyleSheet.create({
   button: { flex: 1, minHeight: 52, borderRadius: 10, backgroundColor: colors.chip, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
-  selected: { backgroundColor: colors.teal },
+  selected: { backgroundColor: colors.secondary },
   odds: { fontSize: 16, fontWeight: '900', color: colors.text },
   label: { fontSize: 12, color: colors.muted, marginTop: 1 },
-  selectedText: { color: colors.navy },
+  selectedText: { color: colors.ink },
 });

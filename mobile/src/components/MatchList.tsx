@@ -9,7 +9,7 @@ import { Empty } from './ui';
 /** Matches grouped under league headings, with loading, offline and empty states. */
 export function MatchList({ matches, emptyTitle }: { matches: Match[]; emptyTitle: string }) {
   const { loading, error } = useMatches();
-  if (loading) return <ActivityIndicator style={{ margin: 40 }} color={colors.tealDark} />;
+  if (loading) return <ActivityIndicator style={{ margin: 40 }} color={colors.link} />;
   const leagues = [...new Set(matches.map((m) => m.league))];
   return (
     <>
@@ -27,5 +27,5 @@ export function MatchList({ matches, emptyTitle }: { matches: Match[]; emptyTitl
 
 const styles = StyleSheet.create({
   league: { marginHorizontal: 18, marginTop: 18, fontWeight: '800', color: colors.text, fontSize: 15 },
-  error: { margin: 16, textAlign: 'center', color: colors.coralDark, fontWeight: '600' },
+  error: { margin: 16, textAlign: 'center', color: colors.negative, fontWeight: '600' },
 });

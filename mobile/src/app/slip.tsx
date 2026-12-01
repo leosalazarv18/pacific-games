@@ -57,7 +57,7 @@ export default function BetSlip() {
   });
 
   const feedback = message && (
-    <Text accessibilityLiveRegion="polite" style={[styles.message, { color: message.ok ? colors.tealDark : colors.coralDark }]}>
+    <Text accessibilityLiveRegion="polite" style={[styles.message, { color: message.ok ? colors.positive : colors.negative }]}>
       {message.text}
     </Text>
   );
@@ -65,7 +65,7 @@ export default function BetSlip() {
   if (placed) {
     return (
       <Sheet title="Bet placed">
-        <Empty icon="checkmark-circle" tint={colors.tealDark} title="Good luck!"
+        <Empty icon="checkmark-circle" tint={colors.positive} title="Good luck!"
           text={`Stake ${coins(placed.stake)} at ${placed.odds.toFixed(2)}\nPotential return ${coins(placed.potentialPayout)} coins`}>
           <Button variant="secondary" title="View my bets"
             onPress={() => { close(); requestAnimationFrame(() => router.navigate('/history')); }} />
@@ -147,7 +147,7 @@ const styles = StyleSheet.create({
   selection: { flex: 1, fontWeight: '800', color: colors.text, textAlign: 'left' },
   odds: { fontWeight: '900', color: colors.text, fontSize: 16 },
   small: { color: colors.muted, fontSize: 13, marginTop: 3 },
-  warn: { color: colors.coralDark, fontWeight: '700', marginTop: 6, fontSize: 13 },
+  warn: { color: colors.negative, fontWeight: '700', marginTop: 6, fontSize: 13 },
   input: { borderWidth: 1, borderColor: colors.line, borderRadius: 12, height: 48, paddingHorizontal: 14, fontSize: 18, fontWeight: '700', color: colors.text, marginVertical: 10 },
   quick: { flexDirection: 'row', gap: 8, marginBottom: 8 },
   quickButton: { flex: 1, minHeight: 40, borderRadius: 10, backgroundColor: colors.chip, alignItems: 'center', justifyContent: 'center' },

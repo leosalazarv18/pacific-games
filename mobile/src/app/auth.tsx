@@ -7,7 +7,7 @@ import { LogoMark } from '@/components/art';
 import { close } from '@/components/Sheet';
 import { Button, Chips, DemoNotice } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
-import { colors, fonts } from '@/lib/theme';
+import { colors, fonts, layout } from '@/lib/theme';
 
 export default function Auth() {
   const params = useLocalSearchParams<{ mode?: string }>();
@@ -52,27 +52,29 @@ export default function Auth() {
           <Text style={styles.title}>{joining ? 'Join Pacific Games' : 'Welcome back'}</Text>
           <Text style={styles.subtitle}>{joining ? 'Start with 1,000 free Pacific Coins' : 'Sign in to your demo account'}</Text>
         </View>
-        <Chips value={mode} onChange={(v) => { setMode(v); setError(null); }}
-          options={[{ value: 'login', label: 'Sign in' }, { value: 'register', label: 'Create account' }]} />
-        <View style={styles.form}>
-          {field('username', joining ? 'Username' : 'Username or email', { textContentType: 'username' })}
-          {joining && field('email', 'Email', { keyboardType: 'email-address', textContentType: 'emailAddress' })}
-          {field('password', 'Password', { secureTextEntry: true, onSubmitEditing: submit })}
-          {joining && (
-            <>
-              <Pressable style={styles.check} onPress={() => setAdult((v) => !v)} accessibilityRole="checkbox"
-                accessibilityState={{ checked: isAdult }}>
-                <Ionicons name={isAdult ? 'checkbox' : 'square-outline'} size={24} color={colors.link} />
-                <Text style={styles.checkText}>I am 18 or older and understand this is a demo with virtual coins.</Text>
-              </Pressable>
-              <Text style={styles.hint}>This is a demo, so don’t reuse a password from another account.</Text>
-            </>
-          )}
-          {error && <Text accessibilityLiveRegion="polite" style={styles.error}>{error}</Text>}
-          <Button title={joining ? 'Create account' : 'Sign in'} onPress={submit} busy={busy}
-            disabled={!form.username || !form.password || (joining && (!form.email || !isAdult))} />
+        <View style={styles.column}>
+          <Chips value={mode} onChange={(v) => { setMode(v); setError(null); }}
+            options={[{ value: 'login', label: 'Sign in' }, { value: 'register', label: 'Create account' }]} />
+          <View style={styles.form}>
+            {field('username', joining ? 'Username' : 'Username or email', { textContentType: 'username' })}
+            {joining && field('email', 'Email', { keyboardType: 'email-address', textContentType: 'emailAddress' })}
+            {field('password', 'Password', { secureTextEntry: true, onSubmitEditing: submit })}
+            {joining && (
+              <>
+                <Pressable style={styles.check} onPress={() => setAdult((v) => !v)} accessibilityRole="checkbox"
+                  accessibilityState={{ checked: isAdult }}>
+                  <Ionicons name={isAdult ? 'checkbox' : 'square-outline'} size={24} color={colors.link} />
+                  <Text style={styles.checkText}>I am 18 or older and understand this is a demo with virtual coins.</Text>
+                </Pressable>
+                <Text style={styles.hint}>This is a demo, so don’t reuse a password from another account.</Text>
+              </>
+            )}
+            {error && <Text accessibilityLiveRegion="polite" style={styles.error}>{error}</Text>}
+            <Button title={joining ? 'Create account' : 'Sign in'} onPress={submit} busy={busy}
+              disabled={!form.username || !form.password || (joining && (!form.email || !isAdult))} />
+          </View>
+          <DemoNotice />
         </View>
-        <DemoNotice />
       </ScrollView>
     </KeyboardAvoidingView>
   );
@@ -83,6 +85,7 @@ const styles = StyleSheet.create({
   close: { position: 'absolute', right: 14, width: 40, height: 40, borderRadius: 20, backgroundColor: colors.inkSoft, alignItems: 'center', justifyContent: 'center' },
   title: { fontFamily: fonts.display, color: colors.white, fontSize: 34, textTransform: 'uppercase', marginTop: 12 },
   subtitle: { color: colors.secondary, fontWeight: '700' },
+  column: { width: '100%', maxWidth: layout.sheetMaxWidth, alignSelf: 'center' },
   form: { margin: 16, gap: 12 },
   label: { fontWeight: '700', color: colors.text, marginBottom: 5 },
   input: { backgroundColor: colors.card, borderRadius: 12, borderWidth: 1, borderColor: colors.line, height: 48, paddingHorizontal: 14, fontSize: 16, color: colors.text },

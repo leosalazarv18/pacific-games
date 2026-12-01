@@ -44,11 +44,20 @@ export const artColors = {
   court: '#B8743A',
   basketball: '#F28C28',
   coinRim: '#B98A1C',
+  yellowCard: '#F5C518',
+  redCard: '#D62828',
   banners: {
     welcome: ['#5A2E73', '#2A1A3E'],
     matchday: ['#B4492A', '#3A1C3A'],
     hoops: ['#7A2E5C', '#241433'],
   } as Record<'welcome' | 'matchday' | 'hoops', [string, string]>,
+};
+
+export const layout = {
+  /** Content column width on tablets and desktop browsers. */
+  maxWidth: 720,
+  /** Bottom sheets (menu, bet slip) are narrower than the page. */
+  sheetMaxWidth: 560,
 };
 
 export const fonts = {

@@ -1,3 +1,4 @@
+import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
@@ -8,13 +9,20 @@ import { Screen } from '@/components/Screen';
 import { Button, Card, Chips, Empty, LiveBadge } from '@/components/ui';
 import { clockLabel, startsIn } from '@/lib/format';
 import { useMatches } from '@/lib/matches';
-import { colors, fonts } from '@/lib/theme';
+import { artColors, colors, fonts } from '@/lib/theme';
 import type { Match, MatchEvent } from '@/lib/types';
 
 const EVENT = {
-  goal: { icon: '⚽', name: 'Goal' }, yellow: { icon: '🟨', name: 'Yellow card' },
-  red: { icon: '🟥', name: 'Red card' }, corner: { icon: '🚩', name: 'Corner' },
-} satisfies Record<MatchEvent['type'], { icon: string; name: string }>;
+  goal: { name: 'Goal' }, yellow: { name: 'Yellow card' }, red: { name: 'Red card' }, corner: { name: 'Corner' },
+} satisfies Record<MatchEvent['type'], { name: string }>;
+
+/** Drawn rather than emoji, so the timeline looks the same on every platform. */
+function EventIcon({ type }: { type: MatchEvent['type'] }) {
+  if (type === 'yellow' || type === 'red') {
+    return <View style={[styles.cardIcon, { backgroundColor: type === 'red' ? artColors.redCard : artColors.yellowCard }]} />;
+  }
+  return <Ionicons name={type === 'goal' ? 'football' : 'flag'} size={16} color={type === 'goal' ? colors.text : colors.primary} />;
+}
 
 export default function MatchDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -95,7 +103,7 @@ export default function MatchDetail() {
           {[...match.events].reverse().map((event, i) => (
             <View key={match.events.length - i} style={styles.event}>
               <Text style={styles.minute}>{event.minute}′</Text>
-              <Text>{EVENT[event.type].icon}</Text>
+              <View style={styles.eventIcon}><EventIcon type={event.type} /></View>
               <Text style={styles.eventText}>{EVENT[event.type].name} · {match[event.side].name}</Text>
             </View>
           ))}
@@ -129,7 +137,9 @@ const styles = StyleSheet.create({
   statValue: { fontWeight: '900', color: colors.text },
   statLabel: { color: colors.muted, textAlign: 'center' },
   bar: { flexDirection: 'row', height: 6, borderRadius: 3, overflow: 'hidden', gap: 2, marginTop: 6 },
-  event: { flexDirection: 'row', gap: 10, paddingVertical: 9, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
+  event: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 9, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
   minute: { width: 34, fontWeight: '800', color: colors.text },
+  eventIcon: { width: 18, alignItems: 'center', justifyContent: 'center' },
+  cardIcon: { width: 11, height: 15, borderRadius: 2 },
   eventText: { color: colors.text, flex: 1 },
 });

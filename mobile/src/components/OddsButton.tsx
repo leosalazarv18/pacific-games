@@ -31,7 +31,8 @@ export function OddsButton({ match, market, selection }: { match: Match; market:
       {market.locked ? <Ionicons name="lock-closed" size={16} color={colors.muted} /> : (
         <Text style={[styles.odds, selected && styles.selectedText]}>
           {selection.odds.toFixed(2)}
-          {move && <Text style={{ color: move === 'up' ? colors.positive : colors.negative }}>{move === 'up' ? ' ▲' : ' ▼'}</Text>}
+          {/* On the selected fill, red/green lose contrast; the arrow shape carries the meaning. */}
+          {move && <Text style={{ color: selected ? colors.ink : move === 'up' ? colors.positive : colors.negative }}>{move === 'up' ? ' ▲' : ' ▼'}</Text>}
         </Text>
       )}
       <Text numberOfLines={1} style={[styles.label, selected && styles.selectedText]}>{selection.label}</Text>

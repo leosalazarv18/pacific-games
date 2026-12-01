@@ -1,0 +1,116 @@
+import { Ionicons } from '@expo/vector-icons';
+import { router, type Href } from 'expo-router';
+import { useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { BannerArt, Crest, Inky, SportBall, type BannerKind } from '@/components/art';
+import { MatchCard } from '@/components/MatchCard';
+import { Screen } from '@/components/Screen';
+import { DemoNotice, SectionTitle } from '@/components/ui';
+import Svg from 'react-native-svg';
+import { useAuth } from '@/lib/auth';
+import { startsIn } from '@/lib/format';
+import { useMatches } from '@/lib/matches';
+import { colors, fonts } from '@/lib/theme';
+
+const STORIES: { label: string; ring: string; art: 'football' | 'basketball' | 'inky' | 'live'; href: Href }[] = [
+  { label: 'Live now', ring: colors.coral, art: 'live', href: '/live' },
+  { label: 'Football', ring: colors.teal, art: 'football', href: { pathname: '/sports', params: { sport: 'football' } } },
+  { label: 'Hoops', ring: colors.gold, art: 'basketball', href: { pathname: '/sports', params: { sport: 'basketball' } } },
+  { label: 'Free coins', ring: '#8E6CEF', art: 'inky', href: '/wallet' },
+];
+
+const BANNERS: { kind: BannerKind; kicker: string; title: string; cta: string; href: Href }[] = [
+  { kind: 'welcome', kicker: 'New players', title: '1,000 free\nPacific Coins', cta: 'Claim', href: { pathname: '/auth', params: { mode: 'register' } } },
+  { kind: 'matchday', kicker: 'Pacific Premier', title: 'Match day\nis live', cta: 'Watch now', href: '/live' },
+  { kind: 'hoops', kicker: 'Ocean Hoops League', title: 'Courtside\naction', cta: 'See games', href: { pathname: '/sports', params: { sport: 'basketball' } } },
+];
+
+export default function Home() {
+  const { matches, serverTime } = useMatches();
+  const { user } = useAuth();
+  const { width: windowWidth } = useWindowDimensions();
+  const cardWidth = Math.min(windowWidth, 520) - 48;
+  const [page, setPage] = useState(0);
+  const live = matches.filter((m) => m.status === 'live').slice(0, 2);
+  const upcoming = matches.filter((m) => m.status === 'upcoming').sort((a, b) => a.startsAt - b.startsAt).slice(0, 6);
+  const banners = BANNERS.map((b) => (b.kind === 'welcome' && user
+    ? { ...b, kicker: 'Every 24 hours', title: 'Daily tide\n250 coins', href: '/wallet' as Href }
+    : b));
+
+  return (
+    <Screen>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.stories}>
+        {STORIES.map((story) => (
+          <Pressable key={story.label} style={styles.story} onPress={() => router.navigate(story.href)} accessibilityRole="button">
+            <View style={[styles.ring, { borderColor: story.ring }]}>
+              {story.art === 'live' ? <Ionicons name="radio" size={34} color={colors.coral} /> : (
+                <Svg width={46} height={46} viewBox="0 0 100 100">
+                  {story.art === 'inky' ? <Inky /> : <SportBall sport={story.art} x={50} y={50} r={44} />}
+                </Svg>
+              )}
+            </View>
+            <Text style={styles.storyText}>{story.label}</Text>
+          </Pressable>
+        ))}
+      </ScrollView>
+
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} snapToInterval={cardWidth + 12} decelerationRate="fast"
+        contentContainerStyle={{ paddingHorizontal: 14, gap: 12 }} scrollEventThrottle={32}
+        onScroll={(e) => setPage(Math.round(e.nativeEvent.contentOffset.x / (cardWidth + 12)))}>
+        {banners.map((banner) => (
+          <Pressable key={banner.kind} style={[styles.banner, { width: cardWidth }]} onPress={() => router.navigate(banner.href)}
+            accessibilityRole="button" accessibilityLabel={`${banner.title}. ${banner.cta}`}>
+            <View style={StyleSheet.absoluteFill}><BannerArt kind={banner.kind} /></View>
+            <Text style={styles.kicker}>{banner.kicker}</Text>
+            <Text style={styles.bannerTitle}>{banner.title}</Text>
+            <View style={styles.cta}><Text style={styles.ctaText}>{banner.cta}</Text></View>
+          </Pressable>
+        ))}
+      </ScrollView>
+      <View style={styles.dots}>
+        {banners.map((b, i) => <View key={b.kind} style={[styles.dot, i === page && styles.dotActive]} />)}
+      </View>
+
+      <SectionTitle title="Coming up next" action="See all" onAction={() => router.navigate('/sports')} />
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 14, gap: 10, paddingTop: 10 }}>
+        {upcoming.map((m) => (
+          <Pressable key={m.id} style={styles.fixture} onPress={() => router.push(`/match/${m.id}`)} accessibilityRole="button">
+            <Text style={styles.fixtureLeague} numberOfLines={1}>{m.league}</Text>
+            <View style={styles.crests}>
+              <Crest team={m.home} size={46} />
+              <Text style={styles.vs}>VS</Text>
+              <Crest team={m.away} size={46} />
+            </View>
+            <Text style={styles.fixtureTeams} numberOfLines={2}>{m.home.name}{'\n'}{m.away.name}</Text>
+            <Text style={styles.fixtureTime}>{startsIn(m.startsAt, serverTime)}</Text>
+          </Pressable>
+        ))}
+      </ScrollView>
+
+      <SectionTitle title="Live right now" action="All live" onAction={() => router.navigate('/live')} />
+      {live.map((m) => <MatchCard key={m.id} match={m} />)}
+      <DemoNotice />
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  stories: { paddingHorizontal: 14, paddingVertical: 14, gap: 16 },
+  story: { alignItems: 'center', width: 70, gap: 6 },
+  ring: { width: 66, height: 66, borderRadius: 33, borderWidth: 3, backgroundColor: colors.navy, alignItems: 'center', justifyContent: 'center' },
+  storyText: { fontSize: 12, color: colors.text, fontWeight: '600' },
+  banner: { height: 270, borderRadius: 22, overflow: 'hidden', padding: 20, justifyContent: 'flex-end', backgroundColor: colors.navy },
+  kicker: { color: colors.gold, fontWeight: '800', textTransform: 'uppercase', fontSize: 12 },
+  bannerTitle: { fontFamily: fonts.display, color: colors.white, fontSize: 42, lineHeight: 42, textTransform: 'uppercase', marginTop: 4 },
+  cta: { alignSelf: 'flex-start', backgroundColor: colors.coral, borderRadius: 20, paddingHorizontal: 22, paddingVertical: 10, marginTop: 12 },
+  ctaText: { color: colors.navy, fontWeight: '900' },
+  dots: { flexDirection: 'row', justifyContent: 'center', gap: 6, marginTop: 10 },
+  dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: '#B8C9D4' },
+  dotActive: { width: 20, backgroundColor: colors.tealDark },
+  fixture: { width: 170, backgroundColor: colors.navy, borderRadius: 16, padding: 14, alignItems: 'center', gap: 10 },
+  fixtureLeague: { color: colors.teal, fontSize: 11, fontWeight: '800', textTransform: 'uppercase' },
+  crests: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  vs: { color: colors.white, fontFamily: fonts.display, fontSize: 22 },
+  fixtureTeams: { color: colors.white, textAlign: 'center', fontWeight: '700', fontSize: 13, lineHeight: 19, minHeight: 38 },
+  fixtureTime: { color: colors.gold, fontSize: 12, fontWeight: '700' },
+});

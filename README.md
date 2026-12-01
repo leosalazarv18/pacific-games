@@ -1,0 +1,89 @@
+# Pacific Games
+
+A fullstack sportsbook **demo** for a developer portfolio: an Expo (React Native) app and a Node.js API.
+
+> **18+ portfolio demo. Virtual coins only.** There is no real money, deposit, withdrawal or prize.
+> Teams, leagues, matches and odds are fictional. The product flow takes inspiration from mobile
+> sportsbook apps; the name, logo, mascot and artwork here are original. Not affiliated with any operator.
+
+![Home, live match, bet slip and settled bet](docs/showcase.png)
+
+## Features
+- Home with story shortcuts, promo banners, upcoming fixtures and live matches
+- Live and upcoming football and basketball, with search
+- Match page: live clock, pitch/court tracker, markets, and football stats and timeline
+- Bet slip: singles and combos, odds-change confirmation, suspended markets, booking codes
+- Demo accounts (18+ confirmation), coin wallet, daily bonus, activity ledger, bet history
+
+## Stack
+| Layer | Tech |
+|---|---|
+| Mobile | Expo SDK 58, React Native 0.88, TypeScript, Expo Router, react-native-svg, SecureStore |
+| API | Node.js, Express 5, TypeScript, built-in `node:sqlite` |
+| Tests | `node:test` API integration tests |
+
+## Run it
+You need **Node 22.13+** (or 24.3+). Use two terminals.
+
+```bash
+# 1. API (http://localhost:4000)
+cd server
+npm install
+npm run dev
+
+# 2. App
+cd mobile
+npm install
+npx expo start
+```
+
+- **Phone:** put it on the same Wi-Fi as your computer and scan the QR code with Expo Go. Expo Go must support SDK 58;
+  if it reports an incompatible project, use a [development build](https://docs.expo.dev/develop/development-builds/introduction/).
+- **Simulator / browser:** press `i`, `a` or `w` in the Expo terminal.
+- The app looks for the API on port 4000 of the machine serving the bundle. If that fails (tunnel, hosted API),
+  copy `mobile/env.example` to `mobile/.env`, set `EXPO_PUBLIC_API_URL`, and restart Expo.
+- Allow port 4000 through your firewall.
+
+`SIM_SPEED` sets game seconds per real second. The default, 15, plays a football match in 6 minutes.
+For a quick settlement demo: `SIM_SPEED=90 npm run dev`. To reset all data, delete `server/data/`.
+
+## Checks
+```bash
+cd server && npm run typecheck && npm test
+cd mobile && npm run typecheck
+```
+
+## How it works
+```
+mobile/src
+  app/          screens (file-based routes)
+  components/   UI and original SVG artwork
+  lib/          API client, auth, live feed and bet slip state
+server/src
+  engine.ts     match simulation        odds.ts    pricing and grading
+  bets.ts       placement, settlement   auth.ts    accounts and sessions
+  wallet.ts     coins and daily bonus   app.ts     HTTP routes
+  types.ts      API contract, shared with the app as types only
+```
+
+Design decisions worth discussing in an interview:
+- **The server sets the price.** Odds sent by the app are only compared; any change returns `409 odds_changed`.
+- **Money-safe habits.** Coins are integer cents; debits and payouts run in transactions with a ledger entry;
+  a database check blocks negative balances; settlement pays a coupon only once.
+- **Pricing model.** Football uses a Poisson model on remaining time and score; basketball uses a normal
+  approximation. Markets suspend after goals and near full time. It is a simulation, not a real trading model.
+- **Security basics.** scrypt password hashes, hashed session tokens, rate-limited sign-in, SecureStore on device.
+
+## API
+| Method | Path | Auth |
+|---|---|---|
+| POST | `/api/auth/register`, `/api/auth/login`, `/api/auth/logout` | |
+| GET | `/api/me`, `/api/wallet`, `/api/bets` | ✓ |
+| POST | `/api/wallet/daily-bonus`, `/api/bets` | ✓ |
+| GET | `/api/matches`, `/api/booking-codes/:code` | |
+| POST | `/api/booking-codes` | |
+
+## Limits and next steps
+- Built for local demos. Hosting it publicly needs HTTPS, restricted CORS, a managed database and shared rate limiting.
+- The app polls every 2 seconds; WebSockets or SSE would be the next step.
+- Not included yet: casino lobby, promotions/missions, early cash-out, password reset.

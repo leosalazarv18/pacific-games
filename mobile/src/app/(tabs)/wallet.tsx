@@ -11,7 +11,9 @@ import type { Transaction } from '@/lib/types';
 
 interface WalletData { user: { balance: number }; nextBonusAt: number; dailyBonus: number; transactions: Transaction[] }
 
-const LABEL = { welcome: 'Welcome coins', daily_bonus: 'Daily bonus', bet: 'Bet stake', payout: 'Winnings' };
+const LABEL = {
+  welcome: 'Welcome coins', daily_bonus: 'Daily bonus', bet: 'Bet stake', payout: 'Winnings', refund: 'Void bet refund',
+} satisfies Record<Transaction['type'], string>;
 
 export default function Wallet() {
   const { user, token, setBalance, signOut } = useAuth();

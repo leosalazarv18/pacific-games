@@ -16,8 +16,19 @@ async function hashPassword(password: string): Promise<string> {
 }
 
 async function verifyPassword(password: string, stored: string): Promise<boolean> {
-  const [salt, hash] = stored.split(':') as [string, string];
-  return timingSafeEqual(await scryptAsync(password, Buffer.from(salt, 'hex'), 64), Buffer.from(hash, 'hex'));
+  const [salt = '', hash = ''] = stored.split(':');
+  const expected = Buffer.from(hash, 'hex');
+  const actual = await scryptAsync(password, Buffer.from(salt, 'hex'), 64);
+  // A malformed stored hash is a failed sign-in, not a crash (timingSafeEqual throws on length mismatch).
+  return expected.length === actual.length && timingSafeEqual(actual, expected);
+}
+
+/** Hashed once, then checked against unknown usernames so they take as long as wrong passwords. */
+let dummyHash: Promise<string> | undefined;
+
+/** The token from an `Authorization: Bearer <token>` header, or '' when absent or malformed. */
+function bearer(header: string | undefined): string {
+  return header?.startsWith('Bearer ') ? header.slice(7) : '';
 }
 
 export function getUser(db: Db, id: number): User {
@@ -25,6 +36,8 @@ export function getUser(db: Db, id: number): User {
 }
 
 function createSession(db: Db, userId: number, now: number): string {
+  // Opportunistic cleanup keeps the table from growing with sessions nobody will use again.
+  db.prepare('DELETE FROM sessions WHERE expires_at <= ?').run(now);
   const token = randomBytes(32).toString('hex');
   db.prepare('INSERT INTO sessions VALUES (?, ?, ?)').run(sha256(token), userId, now + SESSION_MS);
   return token;
@@ -65,14 +78,16 @@ export async function login(db: Db, input: Record<string, unknown>, now = Date.n
   const password = String(input.password ?? '').slice(0, 129);
   const row = db.prepare('SELECT id, password_hash FROM users WHERE username = ? OR email = ?')
     .get(identifier, identifier) as { id: number; password_hash: string } | undefined;
-  if (!row || !(await verifyPassword(password, row.password_hash))) {
+  dummyHash ??= hashPassword(randomBytes(16).toString('hex'));
+  const valid = await verifyPassword(password, row?.password_hash ?? await dummyHash);
+  if (!row || !valid) {
     throw new ApiError(401, 'bad_credentials', 'Incorrect username or password.');
   }
   return { token: createSession(db, row.id, now), user: getUser(db, row.id) };
 }
 
 export function authenticate(db: Db, header: string | undefined, now = Date.now()): number {
-  const token = header?.startsWith('Bearer ') ? header.slice(7) : '';
+  const token = bearer(header);
   const row = db.prepare('SELECT user_id FROM sessions WHERE token_hash = ? AND expires_at > ?')
     .get(sha256(token), now) as { user_id: number } | undefined;
   if (!row) throw new ApiError(401, 'unauthorized', 'Please sign in again.');
@@ -80,5 +95,6 @@ export function authenticate(db: Db, header: string | undefined, now = Date.now(
 }
 
 export function logout(db: Db, header: string | undefined) {
-  db.prepare('DELETE FROM sessions WHERE token_hash = ?').run(sha256(header?.slice(7) ?? ''));
+  const token = bearer(header);
+  if (token) db.prepare('DELETE FROM sessions WHERE token_hash = ?').run(sha256(token));
 }

@@ -115,15 +115,21 @@ export function buildMarkets(m: Match): Market[] {
   return markets.map((market) => ({ ...market, locked }));
 }
 
-/** Grades one pick against a final score. */
-export function isWinner(m: Match, marketId: string, selectionId: string): boolean {
+/** Grades one pick against a final score. A market the server does not recognise is void, never an error. */
+export function gradeLeg(m: Match, marketId: string, selectionId: string): 'won' | 'lost' | 'void' {
   const { home, away } = m.score;
   const result = home > away ? 'home' : home < away ? 'away' : 'draw';
-  if (marketId === '1x2' || marketId === 'winner') return selectionId === result;
-  if (marketId === 'btts') return selectionId === (home > 0 && away > 0 ? 'yes' : 'no');
+  const pick = (winner: string) => (selectionId === winner ? 'won' : 'lost');
+  if (marketId === '1x2' || marketId === 'winner') return pick(result);
+  if (marketId === 'btts') return pick(home > 0 && away > 0 ? 'yes' : 'no');
   if (marketId.startsWith('total:')) {
     const line = Number(marketId.slice('total:'.length));
-    return selectionId === (home + away > line ? 'over' : 'under');
+    if (Number.isFinite(line)) return pick(home + away > line ? 'over' : 'under');
   }
-  throw new Error(`Unknown market: ${marketId}`);
+  return 'void';
+}
+
+/** Combined decimal odds of a coupon, rounded the same way at placement and settlement. */
+export function comboOdds(legOdds: number[]): number {
+  return Math.round(legOdds.reduce((total, odds) => total * odds, 1) * 100) / 100;
 }

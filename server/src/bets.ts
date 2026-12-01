@@ -2,7 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { getUser } from './auth.ts';
 import { transaction, type Db } from './db.ts';
 import { ApiError } from './errors.ts';
-import { isWinner } from './odds.ts';
+import { comboOdds, gradeLeg } from './odds.ts';
 import type { Bet, BetLeg, Match, Pick } from './types.ts';
 
 export const MIN_STAKE = 100; // 1.00 coin
@@ -53,7 +53,7 @@ export function placeBet(
     });
   }
 
-  const odds = Math.round(legs.reduce((total, leg) => total * leg.selection.odds, 1) * 100) / 100;
+  const odds = comboOdds(legs.map((leg) => leg.selection.odds));
   const payout = Math.round(stake * odds);
 
   return transaction(db, () => {
@@ -87,33 +87,54 @@ export function listBets(db: Db, userId: number): Bet[] {
   return bets.map((bet) => ({ ...bet, legs: legs.all(bet.id) as unknown as BetLeg[] }));
 }
 
-/** Grades every pending leg on a finished match and pays out completed coupons exactly once. */
+/**
+ * Grades every pending leg on a finished match and settles completed coupons exactly once.
+ * Void legs count at odds 1.00; a coupon whose legs are all void refunds the stake.
+ */
 export function settleMatch(db: Db, match: Match, now = Date.now()) {
   if (match.status !== 'finished') return;
   transaction(db, () => {
     const pending = db.prepare(`SELECT id, bet_id, market_id, selection_id FROM bet_legs
       WHERE match_id = ? AND result = 'pending'`)
       .all(match.id) as unknown as { id: number; bet_id: number; market_id: string; selection_id: string }[];
+    const grade = db.prepare('UPDATE bet_legs SET result = ? WHERE id = ?');
     for (const leg of pending) {
-      const result = isWinner(match, leg.market_id, leg.selection_id) ? 'won' : 'lost';
-      db.prepare('UPDATE bet_legs SET result = ? WHERE id = ?').run(result, leg.id);
+      const result = gradeLeg(match, leg.market_id, leg.selection_id);
+      if (result === 'void') console.warn(`Voiding leg ${leg.id}: unknown market ${leg.market_id}`);
+      grade.run(result, leg.id);
     }
-    for (const betId of new Set(pending.map((leg) => leg.bet_id))) {
-      const bet = db.prepare("SELECT user_id, potential_payout FROM bets WHERE id = ? AND status = 'open'")
-        .get(betId) as { user_id: number; potential_payout: number } | undefined;
-      if (!bet) continue;
-      const results = (db.prepare('SELECT result FROM bet_legs WHERE bet_id = ?').all(betId) as unknown as
-        { result: string }[]).map((r) => r.result);
-      if (results.includes('lost')) {
-        db.prepare("UPDATE bets SET status = 'lost' WHERE id = ?").run(betId);
-      } else if (results.every((r) => r === 'won')) {
-        db.prepare("UPDATE bets SET status = 'won' WHERE id = ?").run(betId);
-        db.prepare('UPDATE users SET balance = balance + ? WHERE id = ?').run(bet.potential_payout, bet.user_id);
-        db.prepare("INSERT INTO transactions (user_id, type, amount, created_at) VALUES (?, 'payout', ?, ?)")
-          .run(bet.user_id, bet.potential_payout, now);
-      }
-    }
+    for (const betId of new Set(pending.map((leg) => leg.bet_id))) settleBet(db, betId, now);
   });
+}
+
+function settleBet(db: Db, betId: number, now: number) {
+  const bet = db.prepare("SELECT user_id, stake FROM bets WHERE id = ? AND status = 'open'")
+    .get(betId) as { user_id: number; stake: number } | undefined;
+  if (!bet) return;
+  const legs = db.prepare('SELECT result, odds FROM bet_legs WHERE bet_id = ?')
+    .all(betId) as unknown as { result: BetLeg['result']; odds: number }[];
+  if (legs.some((leg) => leg.result === 'lost')) {
+    db.prepare("UPDATE bets SET status = 'lost' WHERE id = ?").run(betId);
+    return;
+  }
+  if (legs.some((leg) => leg.result === 'pending')) return;
+
+  const won = legs.filter((leg) => leg.result === 'won');
+  const credit = (type: 'payout' | 'refund', amount: number) => {
+    db.prepare('UPDATE users SET balance = balance + ? WHERE id = ?').run(amount, bet.user_id);
+    db.prepare('INSERT INTO transactions (user_id, type, amount, created_at) VALUES (?, ?, ?, ?)')
+      .run(bet.user_id, type, amount, now);
+  };
+  if (!won.length) {
+    db.prepare("UPDATE bets SET status = 'void', odds = 1, potential_payout = stake WHERE id = ?").run(betId);
+    credit('refund', bet.stake);
+    return;
+  }
+  // Void legs drop out of the combo, so the price and payout are recalculated from the winning legs.
+  const odds = comboOdds(won.map((leg) => leg.odds));
+  const payout = Math.round(bet.stake * odds);
+  db.prepare("UPDATE bets SET status = 'won', odds = ?, potential_payout = ? WHERE id = ?").run(odds, payout, betId);
+  credit('payout', payout);
 }
 
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';

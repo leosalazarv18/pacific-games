@@ -43,7 +43,7 @@ export interface BetLeg extends Pick {
   matchLabel: string;
   marketName: string;
   selectionLabel: string;
-  result: 'pending' | 'won' | 'lost';
+  result: 'pending' | 'won' | 'lost' | 'void';
 }
 
 export interface Bet {
@@ -51,14 +51,14 @@ export interface Bet {
   stake: number;
   odds: number;
   potentialPayout: number;
-  status: 'open' | 'won' | 'lost';
+  status: 'open' | 'won' | 'lost' | 'void';
   createdAt: number;
   legs: BetLeg[];
 }
 
 export interface Transaction {
   id: number;
-  type: 'welcome' | 'daily_bonus' | 'bet' | 'payout';
+  type: 'welcome' | 'daily_bonus' | 'bet' | 'payout' | 'refund';
   amount: number;
   createdAt: number;
 }

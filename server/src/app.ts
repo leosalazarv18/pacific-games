@@ -4,20 +4,9 @@ import { authenticate, getUser, login, logout, register } from './auth.ts';
 import { createBookingCode, listBets, loadBookingCode, placeBet } from './bets.ts';
 import type { Db } from './db.ts';
 import { ApiError } from './errors.ts';
+import { rateLimit } from './rateLimit.ts';
 import type { Store } from './store.ts';
 import { claimDailyBonus, getWallet } from './wallet.ts';
-
-/** Small fixed-window limiter to slow down password guessing. */
-function rateLimit(max: number, windowMs: number) {
-  const hits = new Map<string, { count: number; reset: number }>();
-  return (req: Request) => {
-    const now = Date.now();
-    const key = req.ip ?? 'unknown';
-    const entry = hits.get(key);
-    if (!entry || entry.reset < now) hits.set(key, { count: 1, reset: now + windowMs });
-    else if (++entry.count > max) throw new ApiError(429, 'rate_limited', 'Too many attempts. Try again shortly.');
-  };
-}
 
 export function createApp(db: Db, store: Store) {
   const app = express();

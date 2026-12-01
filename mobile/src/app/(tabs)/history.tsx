@@ -10,9 +10,19 @@ import { colors } from '@/lib/theme';
 import type { Bet } from '@/lib/types';
 
 const BADGE = {
-  open: { label: 'Open', bg: colors.highlight }, won: { label: 'Won', bg: colors.secondary }, lost: { label: 'Lost', bg: colors.neutral },
-};
-const MARK = { pending: '○', won: '✓', lost: '✕' };
+  open: { label: 'Open', bg: colors.highlight }, won: { label: 'Won', bg: colors.secondary },
+  lost: { label: 'Lost', bg: colors.neutral }, void: { label: 'Void', bg: colors.neutral },
+} satisfies Record<Bet['status'], { label: string; bg: string }>;
+const MARK = { pending: '○', won: '✓', lost: '✕', void: '–' } satisfies Record<Bet['legs'][number]['result'], string>;
+
+function returnLabel(bet: Bet): string {
+  switch (bet.status) {
+    case 'won': return `Paid ${coins(bet.potentialPayout)}`;
+    case 'lost': return `Return ${coins(0)}`;
+    case 'void': return `Refunded ${coins(bet.stake)}`;
+    default: return `To return ${coins(bet.potentialPayout)}`;
+  }
+}
 
 export default function History() {
   const { token } = useAuth();
@@ -66,9 +76,7 @@ export default function History() {
           ))}
           <View style={[styles.row, styles.footer]}>
             <Text style={styles.small}>Stake {coins(bet.stake)}</Text>
-            <Text style={styles.title}>
-              {bet.status === 'won' ? 'Paid' : bet.status === 'lost' ? 'Return' : 'To return'} {coins(bet.status === 'lost' ? 0 : bet.potentialPayout)}
-            </Text>
+            <Text style={styles.title}>{returnLabel(bet)}</Text>
           </View>
         </Card>
       ))}

@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import type { ComponentProps, ReactNode } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { Text } from '@/components/Text';
-import { colors, size, space, typography } from '@/lib/theme';
+import { colors, radius, size, space, typography } from '@/lib/theme';
 
 export type IconName = ComponentProps<typeof Ionicons>['name'];
 
@@ -10,22 +10,29 @@ export function Card({ children, style }: { children: ReactNode; style?: StylePr
   return <View style={[styles.card, style]}>{children}</View>;
 }
 
+/**
+ * primary: the one main action on a screen (vermilion). secondary: other solid actions (ink).
+ * ghost: text-only. Disabled buttons switch to a flat grey fill instead of fading the colour.
+ */
 export function Button({ title, onPress, variant = 'primary', disabled, busy }: {
   title: string; onPress: () => void; variant?: 'primary' | 'secondary' | 'ghost'; disabled?: boolean; busy?: boolean;
 }) {
+  const off = !!disabled && !busy;
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ disabled: !!(disabled || busy), busy }}
       disabled={disabled || busy}
       onPress={onPress}
-      style={({ pressed }) => [styles.button, styles[variant], (pressed || disabled || busy) && { opacity: 0.6 }]}
+      style={({ pressed }) => [styles.button, styles[variant], off && variant !== 'ghost' && styles.disabled, pressed && { opacity: 0.85 }]}
     >
-      {busy ? <ActivityIndicator color={colors.ink} />
-        : <Text style={[styles.buttonText, variant === 'ghost' && { color: colors.link }]}>{title}</Text>}
+      {busy ? <ActivityIndicator color={variant === 'secondary' ? colors.white : colors.ink} />
+        : <Text style={[styles.buttonText, TEXT[variant], off && styles.disabledText]}>{title}</Text>}
     </Pressable>
   );
 }
+
+const TEXT = { primary: { color: colors.ink }, secondary: { color: colors.white }, ghost: { color: colors.link } };
 
 export function SectionTitle({ title, action, onAction }: { title: string; action?: string; onAction?: () => void }) {
   return (
@@ -66,7 +73,7 @@ export function Empty({ icon, title, text, children, tint = colors.muted }: {
 }) {
   return (
     <View style={styles.empty}>
-      <Ionicons name={icon} size={40} color={tint} />
+      <Ionicons name={icon} size={32} color={tint} />
       <Text style={styles.emptyTitle}>{title}</Text>
       {text && <Text style={styles.emptyText}>{text}</Text>}
       {children}
@@ -87,12 +94,17 @@ export function DemoNotice() {
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: colors.card, borderRadius: 16, padding: 14, marginHorizontal: 14, marginTop: 10 },
-  button: { minHeight: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 22 },
+  card: {
+    backgroundColor: colors.card, borderRadius: radius.md, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line,
+    padding: space.lg, marginHorizontal: space.lg, marginTop: space.md,
+  },
+  button: { minHeight: 48, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.xl },
   primary: { backgroundColor: colors.primary },
-  secondary: { backgroundColor: colors.secondary },
+  secondary: { backgroundColor: colors.ink },
   ghost: { backgroundColor: 'transparent' },
-  buttonText: { color: colors.ink, fontSize: size.md, fontWeight: '700' },
+  disabled: { backgroundColor: colors.chip },
+  buttonText: { fontSize: size.md, fontWeight: '700' },
+  disabledText: { color: colors.muted },
   section: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginHorizontal: space.lg, marginTop: space.xl + space.xs },
   sectionTitle: { ...typography.title, color: colors.text },
   sectionLink: { flexDirection: 'row', alignItems: 'center', gap: 2 },
@@ -108,10 +120,10 @@ const styles = StyleSheet.create({
   chipActive: { borderBottomColor: colors.ink },
   chipText: { color: colors.muted, fontWeight: '500' },
   chipTextActive: { color: colors.text, fontWeight: '700' },
-  empty: { alignItems: 'center', gap: 8, padding: 36 },
+  empty: { alignItems: 'center', gap: space.sm, paddingVertical: space.xxl + space.sm, paddingHorizontal: space.xl },
   emptyTitle: { fontSize: size.lg, fontWeight: '700', color: colors.text, textAlign: 'center' },
-  emptyText: { color: colors.muted, textAlign: 'center', lineHeight: 20 },
-  live: { backgroundColor: colors.primary, borderRadius: 5, paddingHorizontal: 7, paddingVertical: 2 },
-  liveText: { color: colors.ink, fontWeight: '700', fontSize: size.xs },
-  notice: { color: colors.muted, fontSize: size.xs, lineHeight: 17, textAlign: 'center', margin: 22 },
+  emptyText: { color: colors.muted, textAlign: 'center', lineHeight: 20, marginBottom: space.sm },
+  live: { backgroundColor: colors.primary, borderRadius: 2, paddingHorizontal: 6, paddingVertical: 1 },
+  liveText: { color: colors.ink, fontWeight: '700', fontSize: size.xs, letterSpacing: 0.8 },
+  notice: { color: colors.muted, fontSize: size.xs, lineHeight: 16, textAlign: 'center', marginHorizontal: space.xl, marginVertical: space.xl },
 });

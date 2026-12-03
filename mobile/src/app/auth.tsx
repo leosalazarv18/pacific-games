@@ -10,7 +10,7 @@ import { Button, Chips, DemoNotice } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { wholeCoins } from '@/lib/format';
 import { WELCOME_COINS } from '@/lib/rules';
-import { colors, layout, size, typography } from '@/lib/theme';
+import { colors, layout, radius, size, space, typography } from '@/lib/theme';
 
 export default function Auth() {
   const params = useLocalSearchParams<{ mode?: string }>();
@@ -49,9 +49,9 @@ export default function Auth() {
       <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 20 }} keyboardShouldPersistTaps="handled">
         <View style={[styles.hero, { paddingTop: insets.top + 16 }]}>
           <Pressable onPress={close} style={[styles.close, { top: insets.top + 12 }]} accessibilityRole="button" accessibilityLabel="Close">
-            <Ionicons name="close" size={22} color={colors.white} />
+            <Ionicons name="close" size={24} color={colors.white} />
           </Pressable>
-          <LogoMark size={68} />
+          <LogoMark size={52} />
           <Text style={styles.title}>{joining ? 'Join Pacific Games' : 'Welcome back'}</Text>
           <Text style={styles.subtitle}>{joining ? `Start with ${wholeCoins(WELCOME_COINS)} free Pacific Coins` : 'Sign in to your demo account'}</Text>
         </View>
@@ -66,7 +66,7 @@ export default function Auth() {
               <>
                 <Pressable style={styles.check} onPress={() => setAdult((v) => !v)} accessibilityRole="checkbox"
                   accessibilityState={{ checked: isAdult }}>
-                  <Ionicons name={isAdult ? 'checkbox' : 'square-outline'} size={24} color={colors.link} />
+                  <Ionicons name={isAdult ? 'checkbox' : 'square-outline'} size={24} color={colors.text} />
                   <Text style={styles.checkText}>I am 18 or older and understand this is a demo with virtual coins.</Text>
                 </Pressable>
                 <Text style={styles.hint}>This is a demo, so don’t reuse a password from another account.</Text>
@@ -84,16 +84,19 @@ export default function Auth() {
 }
 
 const styles = StyleSheet.create({
-  hero: { backgroundColor: colors.ink, alignItems: 'center', paddingBottom: 22, borderBottomLeftRadius: 28, borderBottomRightRadius: 28 },
-  close: { position: 'absolute', right: 14, width: 40, height: 40, borderRadius: 20, backgroundColor: colors.inkSoft, alignItems: 'center', justifyContent: 'center' },
-  title: { ...typography.title, color: colors.white, marginTop: 12 },
-  subtitle: { color: colors.secondary, fontWeight: '700' },
+  hero: { backgroundColor: colors.ink, alignItems: 'center', paddingBottom: space.xl, paddingHorizontal: space.lg },
+  close: { position: 'absolute', right: space.xs, width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  title: { ...typography.title, color: colors.white, marginTop: space.md },
+  subtitle: { color: colors.onInkMuted, fontSize: size.sm, marginTop: space.xs, textAlign: 'center' },
   column: { width: '100%', maxWidth: layout.sheetMaxWidth, alignSelf: 'center' },
-  form: { margin: 16, gap: 12 },
-  label: { fontWeight: '700', color: colors.text, marginBottom: 5 },
-  input: { backgroundColor: colors.card, borderRadius: 12, borderWidth: 1, borderColor: colors.line, height: 48, paddingHorizontal: 14, fontSize: size.md, color: colors.text },
-  check: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  checkText: { flex: 1, color: colors.text },
+  form: { margin: space.lg, gap: space.md },
+  label: { fontWeight: '600', fontSize: size.sm, color: colors.text, marginBottom: space.xs + 2 },
+  input: {
+    backgroundColor: colors.card, borderRadius: radius.md, borderWidth: 1, borderColor: colors.line, height: 48,
+    paddingHorizontal: space.md + 2, fontSize: size.md, color: colors.text,
+  },
+  check: { flexDirection: 'row', alignItems: 'center', gap: space.md, marginTop: space.xs },
+  checkText: { flex: 1, color: colors.text, fontSize: size.sm, lineHeight: 20 },
   hint: { color: colors.muted, fontSize: size.xs },
-  error: { color: colors.negative, fontWeight: '700', textAlign: 'center' },
+  error: { color: colors.negative, fontWeight: '600', textAlign: 'center' },
 });

@@ -4,7 +4,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Text } from '@/components/Text';
 import { comboOdds } from '@/lib/rules';
 import { useSlip } from '@/lib/slip';
-import { colors, layout } from '@/lib/theme';
+import { colors, layout, radius, space, typography } from '@/lib/theme';
 import { Header } from './Header';
 
 /** Header, scrolling body and the floating bet slip button. */
@@ -46,8 +46,8 @@ const styles = StyleSheet.create({
   // Keeps the button at the edge of the content column on wide screens.
   fabLane: { pointerEvents: 'box-none', position: 'absolute', left: 0, right: 0, bottom: 14, alignItems: 'center' },
   fabColumn: { pointerEvents: 'box-none', width: '100%', maxWidth: layout.maxWidth, alignItems: 'flex-end', paddingRight: 14 },
-  fab: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.ink, borderRadius: 26, paddingHorizontal: 14, minHeight: 50, elevation: 6, boxShadow: `0 4px 14px ${colors.shadow}` },
-  count: { minWidth: 24, height: 24, borderRadius: 12, backgroundColor: colors.secondary, alignItems: 'center', justifyContent: 'center' },
+  fab: { flexDirection: 'row', alignItems: 'center', gap: space.sm, backgroundColor: colors.ink, borderRadius: radius.md, paddingHorizontal: space.md + 2, minHeight: 48, elevation: 6, boxShadow: `0 4px 14px ${colors.shadow}` },
+  count: { minWidth: 22, height: 22, paddingHorizontal: 4, borderRadius: radius.sm, backgroundColor: colors.secondary, alignItems: 'center', justifyContent: 'center' },
   countText: { color: colors.ink, fontWeight: '700' },
-  fabText: { color: colors.white, fontWeight: '700' },
+  fabText: { color: colors.white, fontWeight: '700', ...typography.numeric },
 });

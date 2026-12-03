@@ -10,7 +10,7 @@ import { Screen } from '@/components/Screen';
 import { Button, Card, Chips, Empty, LiveBadge } from '@/components/ui';
 import { clockLabel, startsIn } from '@/lib/format';
 import { useMatches } from '@/lib/matches';
-import { artColors, colors, size, typography } from '@/lib/theme';
+import { artColors, colors, radius, size, space, typography } from '@/lib/theme';
 import type { Match, MatchEvent } from '@/lib/types';
 
 const EVENT = {
@@ -53,11 +53,13 @@ export default function MatchDetail() {
         <View style={styles.row}>
           <TeamColumn match={match} side="home" />
           <View style={styles.center}>
-            <Text style={styles.score}>{match.status === 'upcoming' ? 'VS' : `${match.score.home} : ${match.score.away}`}</Text>
-            {match.status === 'live' && <LiveBadge />}
-            <Text style={styles.clock}>
-              {match.status === 'upcoming' ? startsIn(match.startsAt, serverTime) : clockLabel(match)}
-            </Text>
+            <Text style={styles.score}>{match.status === 'upcoming' ? 'vs' : `${match.score.home}–${match.score.away}`}</Text>
+            <View style={styles.status}>
+              {match.status === 'live' && <LiveBadge />}
+              <Text style={styles.clock}>
+                {match.status === 'upcoming' ? startsIn(match.startsAt, serverTime) : clockLabel(match)}
+              </Text>
+            </View>
           </View>
           <TeamColumn match={match} side="away" />
         </View>
@@ -69,7 +71,10 @@ export default function MatchDetail() {
 
       {tab === 'markets' && (match.markets.length ? match.markets.map((market) => (
         <Card key={market.id}>
-          <Text style={styles.cardTitle}>{market.name}{market.locked ? ' · Suspended' : ''}</Text>
+          <View style={styles.cardHead}>
+            <Text style={styles.cardTitle}>{market.name}</Text>
+            {market.locked && <Text style={styles.suspended}>Suspended</Text>}
+          </View>
           <View style={styles.odds}>
             {market.selections.map((s) => <OddsButton key={s.id} match={match} market={market} selection={s} />)}
           </View>
@@ -82,7 +87,7 @@ export default function MatchDetail() {
             const { home, away } = match.stats[key];
             const share = home + away ? home / (home + away) : 0.5;
             return (
-              <View key={key} style={{ marginVertical: 8 }}>
+              <View key={key} style={styles.stat}>
                 <View style={styles.statRow}>
                   <Text style={styles.statValue}>{home}</Text>
                   <Text style={styles.statLabel}>{label}</Text>
@@ -117,29 +122,33 @@ export default function MatchDetail() {
 function TeamColumn({ match, side }: { match: Match; side: 'home' | 'away' }) {
   return (
     <View style={styles.team}>
-      <Crest team={match[side]} size={58} />
+      <Crest team={match[side]} size={48} />
       <Text style={styles.teamName} numberOfLines={2}>{match[side].name}</Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  board: { backgroundColor: colors.ink, paddingHorizontal: 14, paddingTop: 6, paddingBottom: 20, borderBottomLeftRadius: 24, borderBottomRightRadius: 24 },
-  league: { ...typography.eyebrow, color: colors.secondary, textAlign: 'center' },
-  row: { flexDirection: 'row', alignItems: 'center', marginTop: 12 },
-  team: { flex: 1, alignItems: 'center', gap: 8 },
-  teamName: { color: colors.white, fontWeight: '700', textAlign: 'center' },
-  center: { alignItems: 'center', gap: 6, minWidth: 118 },
+  board: { backgroundColor: colors.ink, paddingHorizontal: space.lg, paddingTop: space.xs, paddingBottom: space.xl },
+  league: { ...typography.eyebrow, color: colors.onInkMuted, textAlign: 'center' },
+  row: { flexDirection: 'row', alignItems: 'center', marginTop: space.md },
+  team: { flex: 1, alignItems: 'center', gap: space.sm },
+  teamName: { color: colors.white, fontWeight: '600', fontSize: size.sm, textAlign: 'center' },
+  center: { alignItems: 'center', gap: space.xs, minWidth: 118 },
   score: { ...typography.display, color: colors.white, ...typography.numeric },
-  clock: { color: colors.highlight, fontWeight: '700', fontSize: size.xs },
-  cardTitle: { fontWeight: '700', color: colors.text, marginBottom: 10 },
-  odds: { flexDirection: 'row', gap: 6 },
+  status: { flexDirection: 'row', alignItems: 'center', gap: space.xs + 2 },
+  clock: { color: colors.highlight, fontWeight: '600', fontSize: size.xs, ...typography.numeric },
+  cardHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: space.md },
+  cardTitle: { fontWeight: '700', color: colors.text },
+  suspended: { fontSize: size.xs, fontWeight: '600', color: colors.muted },
+  odds: { flexDirection: 'row', gap: space.xs + 2 },
+  stat: { marginVertical: space.sm },
   statRow: { flexDirection: 'row', justifyContent: 'space-between' },
-  statValue: { fontWeight: '700', color: colors.text },
-  statLabel: { color: colors.muted, textAlign: 'center' },
-  bar: { flexDirection: 'row', height: 6, borderRadius: 3, overflow: 'hidden', gap: 2, marginTop: 6 },
-  event: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 9, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
-  minute: { width: 34, fontWeight: '700', color: colors.text },
+  statValue: { fontWeight: '700', color: colors.text, ...typography.numeric },
+  statLabel: { color: colors.muted, fontSize: size.sm, textAlign: 'center' },
+  bar: { flexDirection: 'row', height: 4, borderRadius: radius.round, overflow: 'hidden', gap: 2, marginTop: space.sm },
+  event: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.sm + 2, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
+  minute: { width: 34, fontWeight: '600', color: colors.muted, ...typography.numeric },
   eventIcon: { width: 18, alignItems: 'center', justifyContent: 'center' },
   cardIcon: { width: 11, height: 15, borderRadius: 2 },
   eventText: { color: colors.text, flex: 1 },

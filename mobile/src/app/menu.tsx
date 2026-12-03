@@ -5,7 +5,7 @@ import { Text } from '@/components/Text';
 import { close, Sheet } from '@/components/Sheet';
 import { Button, DemoNotice, type IconName } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
-import { colors, size } from '@/lib/theme';
+import { colors, radius, size, space } from '@/lib/theme';
 
 const TILES: { label: string; icon: IconName; href: Href }[] = [
   { label: 'Football', icon: 'football', href: { pathname: '/sports', params: { sport: 'football' } } },
@@ -31,19 +31,21 @@ export default function Menu() {
       <View style={styles.tiles}>
         {TILES.map((tile) => (
           <Pressable key={tile.label} style={styles.tile} onPress={() => go(tile.href)} accessibilityRole="button">
-            <Ionicons name={tile.icon} size={28} color={colors.primary} />
+            <Ionicons name={tile.icon} size={24} color={colors.text} />
             <Text style={styles.label}>{tile.label}</Text>
           </Pressable>
         ))}
       </View>
-      {ROWS.map((row) => (
-        <Pressable key={row.label} style={styles.row} onPress={() => go(row.href)} accessibilityRole="button">
-          <Ionicons name={row.icon} size={22} color={colors.link} />
-          <Text style={[styles.label, { flex: 1 }]}>{row.label}</Text>
-          <Ionicons name="chevron-forward" size={18} color={colors.muted} />
-        </Pressable>
-      ))}
-      <View style={{ margin: 14 }}>
+      <View style={styles.list}>
+        {ROWS.map((row, i) => (
+          <Pressable key={row.label} style={[styles.row, i > 0 && styles.divider]} onPress={() => go(row.href)} accessibilityRole="button">
+            <Ionicons name={row.icon} size={20} color={colors.text} />
+            <Text style={[styles.label, { flex: 1 }]}>{row.label}</Text>
+            <Ionicons name="chevron-forward" size={16} color={colors.muted} />
+          </Pressable>
+        ))}
+      </View>
+      <View style={{ margin: space.lg }}>
         {user ? <Button variant="ghost" title={`Sign out (${user.username})`} onPress={() => { signOut(); close(); }} />
           : <Button title="Sign in or join" onPress={() => { close(); requestAnimationFrame(() => router.push('/auth')); }} />}
       </View>
@@ -52,9 +54,15 @@ export default function Menu() {
   );
 }
 
+const panel = {
+  backgroundColor: colors.card, borderRadius: radius.md, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line,
+} as const;
+
 const styles = StyleSheet.create({
-  tiles: { flexDirection: 'row', gap: 10, margin: 14 },
-  tile: { flex: 1, backgroundColor: colors.card, borderRadius: 16, minHeight: 92, alignItems: 'center', justifyContent: 'center', gap: 8 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderRadius: 14, marginHorizontal: 14, marginTop: 8, paddingHorizontal: 16, minHeight: 56 },
-  label: { fontWeight: '700', color: colors.text, fontSize: size.md },
+  tiles: { flexDirection: 'row', gap: space.sm, marginHorizontal: space.lg, marginTop: space.md },
+  tile: { ...panel, flex: 1, minHeight: 84, alignItems: 'center', justifyContent: 'center', gap: space.sm },
+  list: { ...panel, marginHorizontal: space.lg, marginTop: space.md, overflow: 'hidden' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.lg, minHeight: 52 },
+  divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
+  label: { fontWeight: '600', color: colors.text, fontSize: size.sm },
 });

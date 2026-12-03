@@ -9,7 +9,7 @@ import { useAuth } from '@/lib/auth';
 import { coins, wholeCoins } from '@/lib/format';
 import { useMatches } from '@/lib/matches';
 import { DAILY_BONUS, WELCOME_COINS } from '@/lib/rules';
-import { colors, fonts, size, typography } from '@/lib/theme';
+import { colors, fonts, radius, size, space, typography } from '@/lib/theme';
 import type { Transaction } from '@/lib/types';
 
 interface WalletData { user: { balance: number }; nextBonusAt: number; dailyBonus: number; transactions: Transaction[] }
@@ -61,45 +61,53 @@ export default function Wallet() {
   return (
     <Screen>
       <View style={styles.hero}>
-        <Text style={styles.heroLabel}>{user.username}’s balance</Text>
+        <Text style={styles.eyebrow}>Balance</Text>
         <Text style={styles.balance} adjustsFontSizeToFit numberOfLines={1}>{coins(user.balance)}</Text>
-        <Text style={styles.heroLabel}>Pacific Coins · no cash value</Text>
+        <Text style={styles.heroText}>Pacific Coins · no cash value</Text>
+        <Text style={styles.heroText}>Signed in as {user.username}</Text>
       </View>
-      <Card>
-        <Text style={styles.title}>Daily tide bonus</Text>
-        <Text style={styles.small}>
-          {claimed ? `Claimed. Next bonus ${new Date(wallet.nextBonusAt).toLocaleString('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit' })}.`
-            : 'Free coins once every 24 hours.'}
-        </Text>
-        <Button variant="secondary" title={claimed ? 'Claimed' : `Claim ${coins(wallet?.dailyBonus ?? DAILY_BONUS)} coins`}
-          onPress={claim} disabled={!wallet || claimed} busy={busy} />
+      <Card style={styles.bonus}>
+        <View style={{ flex: 1 }}>
+          <Text style={styles.title}>Daily tide bonus</Text>
+          <Text style={styles.small}>
+            {claimed ? `Next one ${new Date(wallet.nextBonusAt).toLocaleString('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit' })}`
+              : `${coins(wallet?.dailyBonus ?? DAILY_BONUS)} coins, once every 24 hours`}
+          </Text>
+        </View>
+        <Button variant="secondary" title={claimed ? 'Claimed' : 'Claim'} onPress={claim} disabled={!wallet || claimed} busy={busy} />
       </Card>
       {error && <Text style={styles.error}>{error}</Text>}
       <SectionTitle title="Activity" />
-      <Card>
-        {wallet?.transactions.map((t) => (
-          <View key={t.id} style={styles.row}>
-            <View>
+      <Card style={styles.ledger}>
+        {wallet?.transactions.map((t, i) => (
+          <View key={t.id} style={[styles.row, i > 0 && styles.divider]}>
+            <View style={{ flex: 1 }}>
               <Text style={styles.title}>{LABEL[t.type]}</Text>
               <Text style={styles.small}>{new Date(t.createdAt).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</Text>
             </View>
-            <Text style={[styles.amount, t.amount > 0 && { color: colors.positive }]}>{t.amount > 0 ? '+' : ''}{coins(t.amount)}</Text>
+            <Text style={[styles.amount, t.amount > 0 && { color: colors.positive }]}>
+              {t.amount > 0 ? '+' : '−'}{coins(Math.abs(t.amount))}
+            </Text>
           </View>
         ))}
       </Card>
-      <View style={{ margin: 14 }}><Button variant="ghost" title="Sign out" onPress={signOut} /></View>
+      <View style={{ margin: space.lg }}><Button variant="ghost" title="Sign out" onPress={signOut} /></View>
       <DemoNotice />
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  hero: { backgroundColor: colors.ink, alignItems: 'center', paddingVertical: 22, paddingHorizontal: 16, borderBottomLeftRadius: 24, borderBottomRightRadius: 24 },
-  heroLabel: { color: colors.secondary, fontWeight: '700' },
-  balance: { fontFamily: fonts.display, fontSize: size.hero, lineHeight: size.hero + 4, color: colors.white, ...typography.numeric },
-  title: { fontWeight: '700', color: colors.text },
-  small: { color: colors.muted, fontSize: size.sm, marginTop: 3, marginBottom: 8 },
-  row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 4 },
-  amount: { fontWeight: '700', color: colors.text },
-  error: { textAlign: 'center', color: colors.negative, margin: 14, fontWeight: '700' },
+  hero: { backgroundColor: colors.ink, borderRadius: radius.lg, marginHorizontal: space.lg, marginTop: space.lg, padding: space.xl },
+  eyebrow: { ...typography.eyebrow, color: colors.highlight },
+  balance: { fontFamily: fonts.display, fontSize: size.hero, lineHeight: size.hero + 4, color: colors.white, marginTop: space.xs, ...typography.numeric },
+  heroText: { color: colors.onInkMuted, fontSize: size.sm, marginTop: space.xs },
+  bonus: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  title: { fontWeight: '600', color: colors.text },
+  small: { color: colors.muted, fontSize: size.sm, marginTop: 2 },
+  ledger: { paddingVertical: 0 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.md },
+  divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
+  amount: { fontWeight: '700', color: colors.text, ...typography.numeric },
+  error: { textAlign: 'center', color: colors.negative, margin: space.lg, fontWeight: '600' },
 });

@@ -10,7 +10,7 @@ import { useAuth } from '@/lib/auth';
 import { coins, wholeCoins } from '@/lib/format';
 import { comboOdds, MAX_STAKE, MIN_STAKE } from '@/lib/rules';
 import { useSlip } from '@/lib/slip';
-import { colors, size } from '@/lib/theme';
+import { colors, fonts, radius, size, space, typography } from '@/lib/theme';
 import type { Bet, Pick } from '@/lib/types';
 
 const QUICK = ['10', '50', '100', '250'];
@@ -92,38 +92,43 @@ export default function BetSlip() {
         </>
       ) : (
         <>
-          {slip.lines.map((line) => (
-            <Card key={line.matchId}>
-              <View style={styles.lineTop}>
-                <Text style={styles.selection}>{line.selectionLabel}</Text>
-                <Text style={styles.odds}>{line.odds.toFixed(2)}</Text>
-                <Pressable onPress={() => slip.remove(line.matchId)} hitSlop={12} accessibilityRole="button"
-                  accessibilityLabel={`Remove ${line.selectionLabel}`}>
-                  <Ionicons name="trash-outline" size={20} color={colors.muted} />
-                </Pressable>
+          <Card style={styles.lines}>
+            {slip.lines.map((line, i) => (
+              <View key={line.matchId} style={[styles.line, i > 0 && styles.divider]}>
+                <View style={styles.lineTop}>
+                  <Text style={styles.selection} numberOfLines={1}>{line.selectionLabel}</Text>
+                  <Text style={styles.odds}>{line.odds.toFixed(2)}</Text>
+                  <Pressable onPress={() => slip.remove(line.matchId)} hitSlop={12} accessibilityRole="button"
+                    accessibilityLabel={`Remove ${line.selectionLabel}`}>
+                    <Ionicons name="close" size={20} color={colors.muted} />
+                  </Pressable>
+                </View>
+                <Text style={styles.small}>{line.marketName} · {line.matchLabel}</Text>
+                {line.current === null && <Text style={styles.warn}>Suspended or closed</Text>}
+                {line.current !== null && line.current !== line.odds
+                  && <Text style={styles.warn}>Odds changed to {line.current.toFixed(2)}</Text>}
               </View>
-              <Text style={styles.small}>{line.marketName} · {line.matchLabel}</Text>
-              {line.current === null && <Text style={styles.warn}>Suspended or closed</Text>}
-              {line.current !== null && line.current !== line.odds
-                && <Text style={styles.warn}>Odds changed to {line.current.toFixed(2)}</Text>}
-            </Card>
-          ))}
+            ))}
+          </Card>
 
           <Card>
-            <Text style={styles.selection}>{slip.lines.length > 1 ? `Combo · ${slip.lines.length} picks` : 'Single'}</Text>
-            <TextInput value={stake} keyboardType="decimal-pad" accessibilityLabel="Stake in coins" style={styles.input}
-              onChangeText={(v) => setStake(v.replace(',', '.').replace(/[^0-9.]/g, ''))} />
+            <Text style={styles.kind}>{slip.lines.length > 1 ? `Combo · ${slip.lines.length} picks` : 'Single'}</Text>
+            <View style={styles.stakeBox}>
+              <TextInput value={stake} keyboardType="decimal-pad" accessibilityLabel="Stake in coins" style={styles.stakeInput}
+                onChangeText={(v) => setStake(v.replace(',', '.').replace(/[^0-9.]/g, ''))} />
+              <Text style={styles.unit}>coins</Text>
+            </View>
             <View style={styles.quick}>
               {QUICK.map((value) => (
                 <Pressable key={value} onPress={() => setStake(value)} style={styles.quickButton} accessibilityRole="button">
-                  <Text style={styles.odds}>{value}</Text>
+                  <Text style={styles.quickText}>{value}</Text>
                 </Pressable>
               ))}
             </View>
-            <View style={styles.summary}><Text style={styles.small}>Total odds</Text><Text style={styles.odds}>{total.toFixed(2)}</Text></View>
-            <View style={styles.summary}>
-              <Text style={styles.small}>Potential return</Text>
-              <Text style={styles.odds}>{coins(Math.round(stakeCents * total))} coins</Text>
+            <View style={styles.summary}><Text style={styles.summaryLabel}>Total odds</Text><Text style={styles.odds}>{total.toFixed(2)}</Text></View>
+            <View style={[styles.summary, styles.returnRow]}>
+              <Text style={styles.returnLabel}>Potential return</Text>
+              <Text style={styles.returnValue}>{coins(Math.round(stakeCents * total))}</Text>
             </View>
             {!user ? <Button title="Sign in to place bet" onPress={() => router.push('/auth')} />
               : moved && !closed ? <Button variant="secondary" title="Accept new odds" onPress={slip.acceptOdds} />
@@ -146,16 +151,34 @@ export default function BetSlip() {
 }
 
 const styles = StyleSheet.create({
-  lineTop: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  selection: { flex: 1, fontWeight: '700', color: colors.text, textAlign: 'left' },
-  odds: { fontWeight: '700', color: colors.text, fontSize: size.md },
-  small: { color: colors.muted, fontSize: size.sm, marginTop: 3 },
-  warn: { color: colors.negative, fontWeight: '700', marginTop: 6, fontSize: size.sm },
-  input: { borderWidth: 1, borderColor: colors.line, borderRadius: 12, height: 48, paddingHorizontal: 14, fontSize: size.lg, fontWeight: '700', color: colors.text, marginVertical: 10 },
-  quick: { flexDirection: 'row', gap: 8, marginBottom: 8 },
-  quickButton: { flex: 1, minHeight: 40, borderRadius: 10, backgroundColor: colors.chip, alignItems: 'center', justifyContent: 'center' },
-  summary: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 },
-  message: { textAlign: 'center', fontWeight: '700', marginHorizontal: 18, marginTop: 12 },
-  code: { textAlign: 'center', fontWeight: '700', fontSize: size.lg, color: colors.text, marginTop: 14 },
-  actions: { flexDirection: 'row', justifyContent: 'center', marginTop: 6 },
+  lines: { paddingVertical: 0 },
+  line: { paddingVertical: space.md },
+  divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
+  lineTop: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  selection: { flex: 1, fontWeight: '700', color: colors.text },
+  odds: { fontWeight: '700', color: colors.text, fontSize: size.md, ...typography.numeric },
+  small: { color: colors.muted, fontSize: size.sm, marginTop: 2 },
+  warn: { color: colors.negative, fontWeight: '600', marginTop: space.sm, fontSize: size.sm },
+  kind: { ...typography.eyebrow, color: colors.muted },
+  input: {
+    backgroundColor: colors.card, borderWidth: 1, borderColor: colors.line, borderRadius: radius.md, height: 48,
+    paddingHorizontal: space.md + 2, fontSize: size.lg, fontWeight: '700', color: colors.text, marginBottom: space.md,
+  },
+  stakeBox: {
+    flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: colors.line, borderRadius: radius.md,
+    height: 52, paddingHorizontal: space.md + 2, marginTop: space.sm, marginBottom: space.sm,
+  },
+  stakeInput: { flex: 1, alignSelf: 'stretch', fontSize: size.lg, fontWeight: '700', color: colors.text, ...typography.numeric },
+  unit: { color: colors.muted, fontSize: size.sm },
+  quick: { flexDirection: 'row', gap: space.sm, marginBottom: space.lg },
+  quickButton: { flex: 1, minHeight: 40, borderRadius: radius.sm, backgroundColor: colors.chip, alignItems: 'center', justifyContent: 'center' },
+  quickText: { fontWeight: '600', color: colors.text, ...typography.numeric },
+  summary: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: space.sm },
+  summaryLabel: { color: colors.muted, fontSize: size.sm },
+  returnRow: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line, paddingTop: space.md, marginBottom: space.lg },
+  returnLabel: { fontWeight: '700', color: colors.text },
+  returnValue: { fontFamily: fonts.display, fontSize: size.xl, lineHeight: size.xl + 2, color: colors.text, ...typography.numeric },
+  message: { textAlign: 'center', fontWeight: '600', marginHorizontal: space.lg, marginTop: space.md },
+  code: { textAlign: 'center', fontWeight: '700', fontSize: size.lg, color: colors.text, marginTop: space.lg, ...typography.numeric },
+  actions: { flexDirection: 'row', justifyContent: 'center', marginTop: space.sm },
 });

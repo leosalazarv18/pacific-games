@@ -37,10 +37,8 @@ export const colors = {
   positiveSoft: '#D9EBDF', // won badge
   negative: '#C23B2A', // errors, warnings, odds down
   neutral: '#E4DFD5', // settled-and-lost and void badges
-  track: '#CFC8BA', // inactive carousel dots, bar backgrounds
   statHome: '#17181C',
   statAway: '#E4572E',
-  bonusRing: '#9EA1A9',
 };
 
 /** Colours used only inside illustrations. */
@@ -51,11 +49,6 @@ export const artColors = {
   coinRim: '#B98A1C',
   yellowCard: '#F5C518',
   redCard: '#D62828',
-  banners: {
-    welcome: ['#2A2C32', '#17181C'],
-    matchday: ['#4A261B', '#1C1817'],
-    hoops: ['#3A3223', '#1A1916'],
-  } as Record<'welcome' | 'matchday' | 'hoops', [string, string]>,
 };
 
 export const layout = {

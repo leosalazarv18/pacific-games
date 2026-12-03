@@ -1,4 +1,4 @@
-import Svg, { Circle, Defs, Ellipse, G, LinearGradient, Path, Rect, Stop, Text as SvgText } from 'react-native-svg';
+import Svg, { Circle, Ellipse, G, Path, Rect, Text as SvgText } from 'react-native-svg';
 import { artColors, colors } from '@/lib/theme';
 import type { Team } from '@/lib/types';
 
@@ -70,38 +70,5 @@ export function SportBall({ sport, x, y, r }: { sport: 'football' | 'basketball'
           stroke={colors.ink} strokeWidth={r * 0.09} />;
       })}
     </G>
-  );
-}
-
-export type BannerKind = 'welcome' | 'matchday' | 'hoops';
-
-/** Promo artwork, drawn in code so it stays sharp at any size. Copy is layered on top. */
-export function BannerArt({ kind }: { kind: BannerKind }) {
-  const [from, to] = artColors.banners[kind];
-  return (
-    <Svg width="100%" height="100%" viewBox="0 0 360 300" preserveAspectRatio="xMidYMid slice">
-      <Defs>
-        <LinearGradient id={`bg-${kind}`} x1="0" y1="0" x2="1" y2="1">
-          <Stop offset="0" stopColor={from} /><Stop offset="1" stopColor={to} />
-        </LinearGradient>
-      </Defs>
-      <Rect width="360" height="300" fill={`url(#bg-${kind})`} />
-      <Circle cx="280" cy="105" r="84" fill={colors.highlight} opacity="0.16" />
-      <Circle cx="280" cy="105" r="56" fill={colors.highlight} opacity="0.18" />
-      {kind === 'welcome' && (
-        <G>
-          <Inky x={214} y={26} scale={1.2} />
-          {[[190, 58, 15], [332, 34, 11], [340, 142, 14], [198, 112, 9]].map(([cx, cy, r]) => (
-            <G key={cx}>
-              <Circle cx={cx} cy={cy} r={r} fill={colors.highlight} />
-              <Circle cx={cx} cy={cy} r={r * 0.62} fill="none" stroke={artColors.coinRim} strokeWidth="2" />
-            </G>
-          ))}
-        </G>
-      )}
-      {kind !== 'welcome' && <SportBall sport={kind === 'hoops' ? 'basketball' : 'football'} x={278} y={110} r={50} />}
-      <Path d="M0 238 C60 212 120 212 180 238 S300 264 360 238 V300 H0 Z" fill={colors.secondary} opacity="0.35" />
-      <Path d="M0 262 C60 240 120 240 180 262 S300 284 360 262 V300 H0 Z" fill={colors.secondary} opacity="0.55" />
-    </Svg>
   );
 }

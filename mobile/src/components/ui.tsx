@@ -32,8 +32,9 @@ export function SectionTitle({ title, action, onAction }: { title: string; actio
     <View style={styles.section}>
       <Text accessibilityRole="header" style={styles.sectionTitle}>{title}</Text>
       {action && (
-        <Pressable onPress={onAction} hitSlop={10} accessibilityRole="button">
-          <Text style={styles.sectionAction}>{action} ›</Text>
+        <Pressable onPress={onAction} hitSlop={10} accessibilityRole="button" style={styles.sectionLink}>
+          <Text style={styles.sectionAction}>{action}</Text>
+          <Ionicons name="chevron-forward" size={14} color={colors.link} />
         </Pressable>
       )}
     </View>
@@ -92,9 +93,10 @@ const styles = StyleSheet.create({
   secondary: { backgroundColor: colors.secondary },
   ghost: { backgroundColor: 'transparent' },
   buttonText: { color: colors.ink, fontSize: size.md, fontWeight: '700' },
-  section: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginHorizontal: 16, marginTop: 22 },
+  section: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginHorizontal: space.lg, marginTop: space.xl + space.xs },
   sectionTitle: { ...typography.title, color: colors.text },
-  sectionAction: { color: colors.link, fontWeight: '700' },
+  sectionLink: { flexDirection: 'row', alignItems: 'center', gap: 2 },
+  sectionAction: { color: colors.link, fontWeight: '600', fontSize: size.sm },
   chips: {
     flexDirection: 'row', gap: space.xl, marginHorizontal: space.lg, marginTop: space.sm,
     borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line,

@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
 import type { IconName } from '@/components/ui';
-import { colors } from '@/lib/theme';
+import { colors, fonts, size } from '@/lib/theme';
 
 const TABS: { name: string; title: string; icon: IconName }[] = [
   { name: 'index', title: 'Home', icon: 'home' },
@@ -18,7 +18,7 @@ export default function TabLayout() {
       tabBarActiveTintColor: colors.secondary,
       tabBarInactiveTintColor: colors.onInkMuted,
       tabBarStyle: { backgroundColor: colors.ink, borderTopColor: colors.inkSoft },
-      tabBarLabelStyle: { fontWeight: '700' },
+      tabBarLabelStyle: { fontFamily: fonts.semibold, fontSize: size.xs },
     }}>
       {TABS.map((tab) => (
         <Tabs.Screen key={tab.name} name={tab.name} options={{

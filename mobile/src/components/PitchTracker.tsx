@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '@/components/Text';
 import Svg, { Circle, G, Line, Path, Rect } from 'react-native-svg';
-import { artColors, colors } from '@/lib/theme';
+import { artColors, colors, size } from '@/lib/theme';
 import type { Match } from '@/lib/types';
 import { SportBall } from './art';
 
@@ -57,6 +58,6 @@ export function PitchTracker({ match }: { match: Match }) {
 const styles = StyleSheet.create({
   wrap: { overflow: 'hidden', borderRadius: 12 },
   label: { position: 'absolute', backgroundColor: colors.ink, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 5, maxWidth: 150 },
-  team: { color: colors.white, fontWeight: '800', fontSize: 12 },
-  action: { color: colors.secondary, fontSize: 11, fontWeight: '600' },
+  team: { color: colors.white, fontWeight: '700', fontSize: size.xs },
+  action: { color: colors.secondary, fontSize: size.xs, fontWeight: '600' },
 });

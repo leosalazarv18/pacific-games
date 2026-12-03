@@ -1,10 +1,11 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router, type Href } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/Text';
 import { close, Sheet } from '@/components/Sheet';
 import { Button, DemoNotice, type IconName } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
-import { colors } from '@/lib/theme';
+import { colors, size } from '@/lib/theme';
 
 const TILES: { label: string; icon: IconName; href: Href }[] = [
   { label: 'Football', icon: 'football', href: { pathname: '/sports', params: { sport: 'football' } } },
@@ -55,5 +56,5 @@ const styles = StyleSheet.create({
   tiles: { flexDirection: 'row', gap: 10, margin: 14 },
   tile: { flex: 1, backgroundColor: colors.card, borderRadius: 16, minHeight: 92, alignItems: 'center', justifyContent: 'center', gap: 8 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.card, borderRadius: 14, marginHorizontal: 14, marginTop: 8, paddingHorizontal: 16, minHeight: 56 },
-  label: { fontWeight: '700', color: colors.text, fontSize: 15 },
+  label: { fontWeight: '700', color: colors.text, fontSize: size.md },
 });

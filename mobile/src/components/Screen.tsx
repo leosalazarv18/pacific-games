@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/Text';
 import { comboOdds } from '@/lib/rules';
 import { useSlip } from '@/lib/slip';
 import { colors, layout } from '@/lib/theme';
@@ -47,6 +48,6 @@ const styles = StyleSheet.create({
   fabColumn: { pointerEvents: 'box-none', width: '100%', maxWidth: layout.maxWidth, alignItems: 'flex-end', paddingRight: 14 },
   fab: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.ink, borderRadius: 26, paddingHorizontal: 14, minHeight: 50, elevation: 6, boxShadow: `0 4px 14px ${colors.shadow}` },
   count: { minWidth: 24, height: 24, borderRadius: 12, backgroundColor: colors.secondary, alignItems: 'center', justifyContent: 'center' },
-  countText: { color: colors.ink, fontWeight: '900' },
-  fabText: { color: colors.white, fontWeight: '800' },
+  countText: { color: colors.ink, fontWeight: '700' },
+  fabText: { color: colors.white, fontWeight: '700' },
 });

@@ -1,16 +1,17 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/Text';
 import { Screen } from '@/components/Screen';
 import { Button, Card, Chips, Empty } from '@/components/ui';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { coins } from '@/lib/format';
-import { colors } from '@/lib/theme';
+import { colors, size } from '@/lib/theme';
 import type { Bet } from '@/lib/types';
 
 const BADGE = {
-  open: { label: 'Open', bg: colors.highlight }, won: { label: 'Won', bg: colors.secondary },
+  open: { label: 'Open', bg: colors.highlight }, won: { label: 'Won', bg: colors.positiveSoft },
   lost: { label: 'Lost', bg: colors.neutral }, void: { label: 'Void', bg: colors.neutral },
 } satisfies Record<Bet['status'], { label: string; bg: string }>;
 const MARK = { pending: '○', won: '✓', lost: '✕', void: '–' } satisfies Record<Bet['legs'][number]['result'], string>;
@@ -86,11 +87,11 @@ export default function History() {
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  title: { fontWeight: '800', color: colors.text },
-  small: { color: colors.muted, fontSize: 13, fontWeight: '500' },
-  badge: { overflow: 'hidden', borderRadius: 8, paddingHorizontal: 10, paddingVertical: 3, fontWeight: '900', fontSize: 12, color: colors.ink },
+  title: { fontWeight: '700', color: colors.text },
+  small: { color: colors.muted, fontSize: size.sm, fontWeight: '500' },
+  badge: { overflow: 'hidden', borderRadius: 8, paddingHorizontal: 10, paddingVertical: 3, fontWeight: '700', fontSize: size.xs, color: colors.ink },
   leg: { flexDirection: 'row', gap: 10, marginTop: 12 },
-  mark: { fontWeight: '900', color: colors.positive, width: 14 },
+  mark: { fontWeight: '700', color: colors.positive, width: 14 },
   footer: { borderTopWidth: 1, borderColor: colors.line, marginTop: 12, paddingTop: 10 },
   error: { textAlign: 'center', color: colors.negative, margin: 16 },
 });

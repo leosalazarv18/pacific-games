@@ -1,7 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text, TextInput } from '@/components/Text';
 import { close, Sheet } from '@/components/Sheet';
 import { Button, Card, Empty } from '@/components/ui';
 import { api, ApiError } from '@/lib/api';
@@ -9,7 +10,7 @@ import { useAuth } from '@/lib/auth';
 import { coins, wholeCoins } from '@/lib/format';
 import { comboOdds, MAX_STAKE, MIN_STAKE } from '@/lib/rules';
 import { useSlip } from '@/lib/slip';
-import { colors } from '@/lib/theme';
+import { colors, size } from '@/lib/theme';
 import type { Bet, Pick } from '@/lib/types';
 
 const QUICK = ['10', '50', '100', '250'];
@@ -146,15 +147,15 @@ export default function BetSlip() {
 
 const styles = StyleSheet.create({
   lineTop: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  selection: { flex: 1, fontWeight: '800', color: colors.text, textAlign: 'left' },
-  odds: { fontWeight: '900', color: colors.text, fontSize: 16 },
-  small: { color: colors.muted, fontSize: 13, marginTop: 3 },
-  warn: { color: colors.negative, fontWeight: '700', marginTop: 6, fontSize: 13 },
-  input: { borderWidth: 1, borderColor: colors.line, borderRadius: 12, height: 48, paddingHorizontal: 14, fontSize: 18, fontWeight: '700', color: colors.text, marginVertical: 10 },
+  selection: { flex: 1, fontWeight: '700', color: colors.text, textAlign: 'left' },
+  odds: { fontWeight: '700', color: colors.text, fontSize: size.md },
+  small: { color: colors.muted, fontSize: size.sm, marginTop: 3 },
+  warn: { color: colors.negative, fontWeight: '700', marginTop: 6, fontSize: size.sm },
+  input: { borderWidth: 1, borderColor: colors.line, borderRadius: 12, height: 48, paddingHorizontal: 14, fontSize: size.lg, fontWeight: '700', color: colors.text, marginVertical: 10 },
   quick: { flexDirection: 'row', gap: 8, marginBottom: 8 },
   quickButton: { flex: 1, minHeight: 40, borderRadius: 10, backgroundColor: colors.chip, alignItems: 'center', justifyContent: 'center' },
   summary: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 },
   message: { textAlign: 'center', fontWeight: '700', marginHorizontal: 18, marginTop: 12 },
-  code: { textAlign: 'center', fontWeight: '900', fontSize: 18, color: colors.text, marginTop: 14 },
+  code: { textAlign: 'center', fontWeight: '700', fontSize: size.lg, color: colors.text, marginTop: 14 },
   actions: { flexDirection: 'row', justifyContent: 'center', marginTop: 6 },
 });

@@ -1,9 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/Text';
 import { clockLabel, startsIn } from '@/lib/format';
 import { useMatches } from '@/lib/matches';
-import { colors } from '@/lib/theme';
+import { colors, size } from '@/lib/theme';
 import type { Match } from '@/lib/types';
 import { Crest } from './art';
 import { OddsButton } from './OddsButton';
@@ -48,13 +49,13 @@ export function MatchCard({ match, hideLeague }: { match: Match; hideLeague?: bo
 
 const styles = StyleSheet.create({
   top: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 },
-  meta: { color: colors.text, fontWeight: '700', fontSize: 12 },
-  league: { flex: 1, textAlign: 'right', color: colors.muted, fontSize: 12 },
+  meta: { color: colors.text, fontWeight: '700', fontSize: size.xs },
+  league: { flex: 1, textAlign: 'right', color: colors.muted, fontSize: size.xs },
   team: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 32 },
-  name: { fontSize: 15, fontWeight: '600', color: colors.text, flexShrink: 1 },
+  name: { fontSize: size.md, fontWeight: '600', color: colors.text, flexShrink: 1 },
   red: { backgroundColor: colors.negative, borderRadius: 3, paddingHorizontal: 4 },
-  redText: { color: colors.white, fontSize: 11, fontWeight: '800' },
-  score: { fontSize: 18, fontWeight: '900', color: colors.text },
-  market: { textAlign: 'center', color: colors.muted, fontSize: 12, marginTop: 8, marginBottom: 6 },
+  redText: { color: colors.white, fontSize: size.xs, fontWeight: '700' },
+  score: { fontSize: size.lg, fontWeight: '700', color: colors.text },
+  market: { textAlign: 'center', color: colors.muted, fontSize: size.xs, marginTop: 8, marginBottom: 6 },
   odds: { flexDirection: 'row', gap: 6 },
 });

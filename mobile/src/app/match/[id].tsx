@@ -1,7 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '@/components/Text';
 import { Crest } from '@/components/art';
 import { OddsButton } from '@/components/OddsButton';
 import { PitchTracker } from '@/components/PitchTracker';
@@ -9,7 +10,7 @@ import { Screen } from '@/components/Screen';
 import { Button, Card, Chips, Empty, LiveBadge } from '@/components/ui';
 import { clockLabel, startsIn } from '@/lib/format';
 import { useMatches } from '@/lib/matches';
-import { artColors, colors, fonts } from '@/lib/theme';
+import { artColors, colors, size, typography } from '@/lib/theme';
 import type { Match, MatchEvent } from '@/lib/types';
 
 const EVENT = {
@@ -124,21 +125,21 @@ function TeamColumn({ match, side }: { match: Match; side: 'home' | 'away' }) {
 
 const styles = StyleSheet.create({
   board: { backgroundColor: colors.ink, paddingHorizontal: 14, paddingTop: 6, paddingBottom: 20, borderBottomLeftRadius: 24, borderBottomRightRadius: 24 },
-  league: { color: colors.secondary, textAlign: 'center', fontWeight: '800', textTransform: 'uppercase', fontSize: 12 },
+  league: { ...typography.eyebrow, color: colors.secondary, textAlign: 'center' },
   row: { flexDirection: 'row', alignItems: 'center', marginTop: 12 },
   team: { flex: 1, alignItems: 'center', gap: 8 },
   teamName: { color: colors.white, fontWeight: '700', textAlign: 'center' },
   center: { alignItems: 'center', gap: 6, minWidth: 118 },
-  score: { color: colors.white, fontFamily: fonts.display, fontSize: 46 },
-  clock: { color: colors.highlight, fontWeight: '700', fontSize: 12 },
-  cardTitle: { fontWeight: '800', color: colors.text, marginBottom: 10 },
+  score: { ...typography.display, color: colors.white, ...typography.numeric },
+  clock: { color: colors.highlight, fontWeight: '700', fontSize: size.xs },
+  cardTitle: { fontWeight: '700', color: colors.text, marginBottom: 10 },
   odds: { flexDirection: 'row', gap: 6 },
   statRow: { flexDirection: 'row', justifyContent: 'space-between' },
-  statValue: { fontWeight: '900', color: colors.text },
+  statValue: { fontWeight: '700', color: colors.text },
   statLabel: { color: colors.muted, textAlign: 'center' },
   bar: { flexDirection: 'row', height: 6, borderRadius: 3, overflow: 'hidden', gap: 2, marginTop: 6 },
   event: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 9, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
-  minute: { width: 34, fontWeight: '800', color: colors.text },
+  minute: { width: 34, fontWeight: '700', color: colors.text },
   eventIcon: { width: 18, alignItems: 'center', justifyContent: 'center' },
   cardIcon: { width: 11, height: 15, borderRadius: 2 },
   eventText: { color: colors.text, flex: 1 },

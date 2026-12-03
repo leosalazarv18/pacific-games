@@ -1,7 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View, type TextInputProps } from 'react-native';
+import { Text, TextInput } from '@/components/Text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LogoMark } from '@/components/art';
 import { close } from '@/components/Sheet';
@@ -9,7 +10,7 @@ import { Button, Chips, DemoNotice } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { wholeCoins } from '@/lib/format';
 import { WELCOME_COINS } from '@/lib/rules';
-import { colors, fonts, layout } from '@/lib/theme';
+import { colors, layout, size, typography } from '@/lib/theme';
 
 export default function Auth() {
   const params = useLocalSearchParams<{ mode?: string }>();
@@ -85,14 +86,14 @@ export default function Auth() {
 const styles = StyleSheet.create({
   hero: { backgroundColor: colors.ink, alignItems: 'center', paddingBottom: 22, borderBottomLeftRadius: 28, borderBottomRightRadius: 28 },
   close: { position: 'absolute', right: 14, width: 40, height: 40, borderRadius: 20, backgroundColor: colors.inkSoft, alignItems: 'center', justifyContent: 'center' },
-  title: { fontFamily: fonts.display, color: colors.white, fontSize: 34, textTransform: 'uppercase', marginTop: 12 },
+  title: { ...typography.title, color: colors.white, marginTop: 12 },
   subtitle: { color: colors.secondary, fontWeight: '700' },
   column: { width: '100%', maxWidth: layout.sheetMaxWidth, alignSelf: 'center' },
   form: { margin: 16, gap: 12 },
   label: { fontWeight: '700', color: colors.text, marginBottom: 5 },
-  input: { backgroundColor: colors.card, borderRadius: 12, borderWidth: 1, borderColor: colors.line, height: 48, paddingHorizontal: 14, fontSize: 16, color: colors.text },
+  input: { backgroundColor: colors.card, borderRadius: 12, borderWidth: 1, borderColor: colors.line, height: 48, paddingHorizontal: 14, fontSize: size.md, color: colors.text },
   check: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   checkText: { flex: 1, color: colors.text },
-  hint: { color: colors.muted, fontSize: 12 },
+  hint: { color: colors.muted, fontSize: size.xs },
   error: { color: colors.negative, fontWeight: '700', textAlign: 'center' },
 });

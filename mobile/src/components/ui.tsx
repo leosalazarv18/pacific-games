@@ -1,7 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import type { ComponentProps, ReactNode } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
-import { colors, fonts } from '@/lib/theme';
+import { ActivityIndicator, Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Text } from '@/components/Text';
+import { colors, size, typography } from '@/lib/theme';
 
 export type IconName = ComponentProps<typeof Ionicons>['name'];
 
@@ -89,18 +90,18 @@ const styles = StyleSheet.create({
   primary: { backgroundColor: colors.primary },
   secondary: { backgroundColor: colors.secondary },
   ghost: { backgroundColor: 'transparent' },
-  buttonText: { color: colors.ink, fontSize: 16, fontWeight: '800' },
+  buttonText: { color: colors.ink, fontSize: size.md, fontWeight: '700' },
   section: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginHorizontal: 16, marginTop: 22 },
-  sectionTitle: { fontFamily: fonts.display, fontSize: 26, color: colors.text, textTransform: 'uppercase' },
+  sectionTitle: { ...typography.title, color: colors.text },
   sectionAction: { color: colors.link, fontWeight: '700' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginHorizontal: 14, marginTop: 12 },
   chip: { flexDirection: 'row', gap: 6, alignItems: 'center', backgroundColor: colors.card, borderRadius: 20, paddingHorizontal: 14, minHeight: 38 },
   chipActive: { backgroundColor: colors.ink },
   chipText: { color: colors.muted, fontWeight: '700' },
   empty: { alignItems: 'center', gap: 8, padding: 36 },
-  emptyTitle: { fontSize: 17, fontWeight: '800', color: colors.text, textAlign: 'center' },
+  emptyTitle: { fontSize: size.lg, fontWeight: '700', color: colors.text, textAlign: 'center' },
   emptyText: { color: colors.muted, textAlign: 'center', lineHeight: 20 },
   live: { backgroundColor: colors.primary, borderRadius: 5, paddingHorizontal: 7, paddingVertical: 2 },
-  liveText: { color: colors.ink, fontWeight: '900', fontSize: 11 },
-  notice: { color: colors.muted, fontSize: 12, lineHeight: 17, textAlign: 'center', margin: 22 },
+  liveText: { color: colors.ink, fontWeight: '700', fontSize: size.xs },
+  notice: { color: colors.muted, fontSize: size.xs, lineHeight: 17, textAlign: 'center', margin: 22 },
 });

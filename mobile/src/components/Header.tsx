@@ -1,10 +1,11 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/Text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '@/lib/auth';
 import { coins } from '@/lib/format';
-import { colors, fonts, layout } from '@/lib/theme';
+import { colors, fonts, layout, size } from '@/lib/theme';
 import { LogoMark } from './art';
 
 export function Header({ back }: { back?: boolean }) {
@@ -53,15 +54,15 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 10, width: '100%', maxWidth: layout.maxWidth - 28, alignSelf: 'center' },
   round: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.inkSoft, alignItems: 'center', justifyContent: 'center' },
   brand: { flexDirection: 'row', alignItems: 'center', gap: 7, flex: 1 },
-  brandTop: { fontFamily: fonts.display, color: colors.white, fontSize: 19, lineHeight: 19 },
-  brandBottom: { fontFamily: fonts.display, color: colors.secondary, fontSize: 19, lineHeight: 19 },
+  brandTop: { fontFamily: fonts.display, color: colors.white, fontSize: size.lg, lineHeight: size.lg },
+  brandBottom: { fontFamily: fonts.display, color: colors.secondary, fontSize: size.lg, lineHeight: size.lg },
   authRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   join: { backgroundColor: colors.primary, borderRadius: 20, paddingHorizontal: 16, minHeight: 38, justifyContent: 'center' },
-  joinText: { color: colors.ink, fontWeight: '800' },
+  joinText: { color: colors.ink, fontWeight: '700' },
   signIn: { paddingHorizontal: 8, minHeight: 38, justifyContent: 'center' },
   signInText: { color: colors.white, fontWeight: '700' },
   balance: { flexDirection: 'row', alignItems: 'center', gap: 7, backgroundColor: colors.inkSoft, borderRadius: 20, paddingHorizontal: 10, minHeight: 38 },
   coin: { width: 20, height: 20, borderRadius: 10, backgroundColor: colors.highlight, alignItems: 'center', justifyContent: 'center' },
-  coinText: { color: colors.ink, fontWeight: '900', fontSize: 12 },
-  balanceText: { color: colors.white, fontWeight: '800' },
+  coinText: { color: colors.ink, fontWeight: '700', fontSize: size.xs },
+  balanceText: { color: colors.white, fontWeight: '700' },
 });

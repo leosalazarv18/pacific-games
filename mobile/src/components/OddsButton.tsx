@@ -1,8 +1,9 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Pressable, StyleSheet } from 'react-native';
+import { Text } from '@/components/Text';
 import { useSlip } from '@/lib/slip';
-import { colors } from '@/lib/theme';
+import { colors, radius, size, typography } from '@/lib/theme';
 import type { Market, Match, Selection } from '@/lib/types';
 
 export function OddsButton({ match, market, selection }: { match: Match; market: Market; selection: Selection }) {
@@ -32,7 +33,7 @@ export function OddsButton({ match, market, selection }: { match: Match; market:
         <Text style={[styles.odds, selected && styles.selectedText]}>
           {selection.odds.toFixed(2)}
           {/* On the selected fill, red/green lose contrast; the arrow shape carries the meaning. */}
-          {move && <Text style={{ color: selected ? colors.ink : move === 'up' ? colors.positive : colors.negative }}>{move === 'up' ? ' ▲' : ' ▼'}</Text>}
+          {move && <Text style={{ color: selected ? colors.white : move === 'up' ? colors.positive : colors.negative }}>{move === 'up' ? ' ▲' : ' ▼'}</Text>}
         </Text>
       )}
       <Text numberOfLines={1} style={[styles.label, selected && styles.selectedText]}>{selection.label}</Text>
@@ -41,9 +42,9 @@ export function OddsButton({ match, market, selection }: { match: Match; market:
 }
 
 const styles = StyleSheet.create({
-  button: { flex: 1, minHeight: 52, borderRadius: 10, backgroundColor: colors.chip, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
-  selected: { backgroundColor: colors.secondary },
-  odds: { fontSize: 16, fontWeight: '900', color: colors.text },
-  label: { fontSize: 12, color: colors.muted, marginTop: 1 },
-  selectedText: { color: colors.ink },
+  button: { flex: 1, minHeight: 52, borderRadius: radius.sm, backgroundColor: colors.chip, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
+  selected: { backgroundColor: colors.ink },
+  odds: { fontSize: size.md, fontWeight: '700', color: colors.text, ...typography.numeric },
+  label: { fontSize: size.xs, color: colors.muted, marginTop: 1 },
+  selectedText: { color: colors.white },
 });

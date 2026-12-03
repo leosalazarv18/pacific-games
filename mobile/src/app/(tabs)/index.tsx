@@ -1,7 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router, type Href } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Text } from '@/components/Text';
 import { BannerArt, Crest, Inky, SportBall, type BannerKind } from '@/components/art';
 import { MatchCard } from '@/components/MatchCard';
 import { Screen } from '@/components/Screen';
@@ -11,7 +12,7 @@ import { useAuth } from '@/lib/auth';
 import { startsIn, wholeCoins } from '@/lib/format';
 import { useMatches } from '@/lib/matches';
 import { DAILY_BONUS, WELCOME_COINS } from '@/lib/rules';
-import { colors, fonts } from '@/lib/theme';
+import { colors, fonts, size, typography } from '@/lib/theme';
 
 const STORIES: { label: string; ring: string; art: 'football' | 'basketball' | 'inky' | 'live'; href: Href }[] = [
   { label: 'Live now', ring: colors.primary, art: 'live', href: '/live' },
@@ -99,19 +100,19 @@ const styles = StyleSheet.create({
   stories: { paddingHorizontal: 14, paddingVertical: 14, gap: 16 },
   story: { alignItems: 'center', width: 70, gap: 6 },
   ring: { width: 66, height: 66, borderRadius: 33, borderWidth: 3, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
-  storyText: { fontSize: 12, color: colors.text, fontWeight: '600' },
+  storyText: { fontSize: size.xs, color: colors.text, fontWeight: '600' },
   banner: { height: 270, borderRadius: 22, overflow: 'hidden', padding: 20, justifyContent: 'flex-end', backgroundColor: colors.ink },
-  kicker: { color: colors.highlight, fontWeight: '800', textTransform: 'uppercase', fontSize: 12 },
-  bannerTitle: { fontFamily: fonts.display, color: colors.white, fontSize: 42, lineHeight: 42, textTransform: 'uppercase', marginTop: 4 },
+  kicker: { ...typography.eyebrow, color: colors.highlight },
+  bannerTitle: { ...typography.display, color: colors.white, marginTop: 4 },
   cta: { alignSelf: 'flex-start', backgroundColor: colors.primary, borderRadius: 20, paddingHorizontal: 22, paddingVertical: 10, marginTop: 12 },
-  ctaText: { color: colors.ink, fontWeight: '900' },
+  ctaText: { color: colors.ink, fontWeight: '700' },
   dots: { flexDirection: 'row', justifyContent: 'center', gap: 6, marginTop: 10 },
   dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.track },
   dotActive: { width: 20, backgroundColor: colors.link },
   fixture: { width: 170, backgroundColor: colors.ink, borderRadius: 16, padding: 14, alignItems: 'center', gap: 10 },
-  fixtureLeague: { color: colors.secondary, fontSize: 11, fontWeight: '800', textTransform: 'uppercase' },
+  fixtureLeague: { ...typography.eyebrow, color: colors.secondary },
   crests: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  vs: { color: colors.white, fontFamily: fonts.display, fontSize: 22 },
-  fixtureTeams: { color: colors.white, textAlign: 'center', fontWeight: '700', fontSize: 13, lineHeight: 19, minHeight: 38 },
-  fixtureTime: { color: colors.highlight, fontSize: 12, fontWeight: '700' },
+  vs: { color: colors.white, fontFamily: fonts.display, fontSize: size.lg },
+  fixtureTeams: { color: colors.white, textAlign: 'center', fontWeight: '700', fontSize: size.sm, lineHeight: 20, minHeight: 38 },
+  fixtureTime: { color: colors.highlight, fontSize: size.xs, fontWeight: '700' },
 });

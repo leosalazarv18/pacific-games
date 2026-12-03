@@ -1,7 +1,8 @@
 import { Fragment } from 'react';
-import { ActivityIndicator, StyleSheet, Text } from 'react-native';
+import { ActivityIndicator, StyleSheet } from 'react-native';
+import { Text } from '@/components/Text';
 import { useMatches } from '@/lib/matches';
-import { colors } from '@/lib/theme';
+import { colors, size } from '@/lib/theme';
 import type { Match } from '@/lib/types';
 import { MatchCard } from './MatchCard';
 import { Empty } from './ui';
@@ -26,6 +27,6 @@ export function MatchList({ matches, emptyTitle }: { matches: Match[]; emptyTitl
 }
 
 const styles = StyleSheet.create({
-  league: { marginHorizontal: 18, marginTop: 18, fontWeight: '800', color: colors.text, fontSize: 15 },
+  league: { marginHorizontal: 18, marginTop: 18, fontWeight: '700', color: colors.text, fontSize: size.md },
   error: { margin: 16, textAlign: 'center', color: colors.negative, fontWeight: '600' },
 });

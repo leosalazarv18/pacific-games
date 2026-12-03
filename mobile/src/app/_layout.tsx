@@ -1,5 +1,9 @@
-import { BarlowCondensed_600SemiBold } from '@expo-google-fonts/barlow-condensed/600SemiBold';
-import { BarlowCondensed_800ExtraBold_Italic } from '@expo-google-fonts/barlow-condensed/800ExtraBold_Italic';
+import { Archivo_400Regular } from '@expo-google-fonts/archivo/400Regular';
+import { Archivo_500Medium } from '@expo-google-fonts/archivo/500Medium';
+import { Archivo_600SemiBold } from '@expo-google-fonts/archivo/600SemiBold';
+import { Archivo_700Bold } from '@expo-google-fonts/archivo/700Bold';
+import { BigShoulders_700Bold } from '@expo-google-fonts/big-shoulders/700Bold';
+import { BigShoulders_800ExtraBold } from '@expo-google-fonts/big-shoulders/800ExtraBold';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -9,7 +13,10 @@ import { MatchesProvider } from '@/lib/matches';
 import { SlipProvider } from '@/lib/slip';
 
 export default function RootLayout() {
-  const [loaded, error] = useFonts({ BarlowCondensed_600SemiBold, BarlowCondensed_800ExtraBold_Italic });
+  const [loaded, error] = useFonts({
+    Archivo_400Regular, Archivo_500Medium, Archivo_600SemiBold, Archivo_700Bold,
+    BigShoulders_700Bold, BigShoulders_800ExtraBold,
+  });
   if (!loaded && !error) return null;
   return (
     <SafeAreaProvider>

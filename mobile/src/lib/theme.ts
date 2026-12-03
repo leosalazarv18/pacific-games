@@ -1,55 +1,60 @@
+import type { TextStyle } from 'react-native';
+
 /**
- * Design tokens. Screens use these role names only, never raw colour values,
- * so the brand palette can change in this one file.
+ * Design tokens. Screens use these role names only, never raw values,
+ * so the brand can change in this one file.
  *
- * Palette: "Pacific sunset" (deep plum sky, sunset orange, blush and sand gold).
+ * Direction: "matchday programme". Neutral ink chrome on warm paper, one vermilion
+ * accent for the main action and live play, sand gold only for coins, and green/red
+ * only for results and odds movement.
  * Every text/background pair used in the app meets WCAG AA (4.5:1).
  */
 export const colors = {
   // Surfaces
-  ink: '#2A1A3E', // header, tab bar, dark cards; also text on bright fills
-  inkSoft: '#3D2A56', // raised elements on ink
-  bg: '#FBF6EF', // warm sand
+  ink: '#17181C', // header, tab bar, scoreboards; also text on bright fills
+  inkSoft: '#2A2C32', // raised elements on ink
+  bg: '#F4F1EA', // paper
   card: '#FFFFFF',
-  chip: '#F3EBE1',
-  line: '#E8DDD0',
-  scrim: 'rgba(42,26,62,0.55)',
-  shadow: 'rgba(42,26,62,0.3)',
+  chip: '#ECE7DD', // odds buttons, quick stakes, inactive chips
+  line: '#DDD6C9',
+  scrim: 'rgba(23,24,28,0.55)',
+  shadow: 'rgba(23,24,28,0.18)',
 
   // Text
-  text: '#22172F',
-  muted: '#6B6075',
+  text: '#17181C',
+  muted: '#5D6069',
   white: '#FFFFFF',
-  onInkMuted: '#B9A9CC', // inactive icons on ink
+  onInkMuted: '#9EA1A9', // labels and inactive icons on ink
 
   // Brand
-  primary: '#FF7A3D', // sunset orange: main call to action, live badge
-  secondary: '#FFA6C9', // blush: accent on ink, selected odds, secondary buttons
-  highlight: '#F2C14E', // sand gold: coins, kickers, clocks on ink
-  link: '#6B3FA0', // text buttons and icons on light surfaces
+  primary: '#E4572E', // vermilion: main call to action and live badge only
+  secondary: '#E6DFD0', // stone: quiet accent on ink, secondary buttons
+  highlight: '#E9B949', // sand gold: coins and clocks on ink
+  link: '#B4401F', // text buttons and icons on light surfaces
 
   // Meaning
-  positive: '#167A43', // winnings, odds up, success
-  negative: '#C2362B', // errors, warnings, odds down, red cards
-  neutral: '#E2D8E8', // settled-and-lost badge
-  track: '#D9CCE0', // inactive carousel dots
-  statHome: '#6B3FA0',
-  statAway: '#FF7A3D',
-  bonusRing: '#B48CFF',
+  positive: '#1E7A46', // winnings, odds up, success
+  positiveSoft: '#D9EBDF', // won badge
+  negative: '#C23B2A', // errors, warnings, odds down
+  neutral: '#E4DFD5', // settled-and-lost and void badges
+  track: '#CFC8BA', // inactive carousel dots, bar backgrounds
+  statHome: '#17181C',
+  statAway: '#E4572E',
+  bonusRing: '#9EA1A9',
 };
 
 /** Colours used only inside illustrations. */
 export const artColors = {
-  pitch: '#147D5C',
-  court: '#B8743A',
-  basketball: '#F28C28',
+  pitch: '#2F6B4F',
+  court: '#B98552',
+  basketball: '#E07B2E',
   coinRim: '#B98A1C',
   yellowCard: '#F5C518',
   redCard: '#D62828',
   banners: {
-    welcome: ['#5A2E73', '#2A1A3E'],
-    matchday: ['#B4492A', '#3A1C3A'],
-    hoops: ['#7A2E5C', '#241433'],
+    welcome: ['#2A2C32', '#17181C'],
+    matchday: ['#4A261B', '#1C1817'],
+    hoops: ['#3A3223', '#1A1916'],
   } as Record<'welcome' | 'matchday' | 'hoops', [string, string]>,
 };
 
@@ -60,7 +65,35 @@ export const layout = {
   sheetMaxWidth: 560,
 };
 
+/** Spacing on a 4-point grid. */
+export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 };
+
+/** Three corner radii, plus a full round for badges and avatars. */
+export const radius = { sm: 6, md: 10, lg: 16, round: 999 };
+
 export const fonts = {
-  display: 'BarlowCondensed_800ExtraBold_Italic',
-  displayRegular: 'BarlowCondensed_600SemiBold',
+  display: 'BigShoulders_800ExtraBold',
+  displayBold: 'BigShoulders_700Bold',
+  regular: 'Archivo_400Regular',
+  medium: 'Archivo_500Medium',
+  semibold: 'Archivo_600SemiBold',
+  bold: 'Archivo_700Bold',
 };
+
+/** Type scale: 12 / 14 / 16 / 20 / 28 / 44, plus 56 for the wallet balance. */
+export const size = { xs: 12, sm: 14, md: 16, lg: 20, xl: 28, xxl: 44, hero: 56 };
+
+/** Text styles. Numbers use tabular figures so columns line up and odds don't jitter. */
+export const typography = {
+  /** Scores, balances and promo headlines. */
+  display: { fontFamily: fonts.display, fontSize: size.xxl, lineHeight: size.xxl },
+  /** Screen and section titles, sentence case. */
+  title: { fontFamily: fonts.display, fontSize: size.xl, lineHeight: size.xl + 2 },
+  heading: { fontFamily: fonts.bold, fontSize: size.lg, lineHeight: 26 },
+  body: { fontFamily: fonts.regular, fontSize: size.md, lineHeight: 22 },
+  label: { fontFamily: fonts.semibold, fontSize: size.sm, lineHeight: 20 },
+  caption: { fontFamily: fonts.medium, fontSize: size.xs, lineHeight: 16 },
+  /** Small capitals label above a title or group. */
+  eyebrow: { fontFamily: fonts.semibold, fontSize: size.xs, lineHeight: 16, letterSpacing: 1.2, textTransform: 'uppercase' },
+  numeric: { fontVariant: ['tabular-nums'] },
+} satisfies Record<string, TextStyle>;

@@ -1,11 +1,12 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, TextInput } from 'react-native';
+import { StyleSheet } from 'react-native';
+import { TextInput } from '@/components/Text';
 import { MatchList } from '@/components/MatchList';
 import { Screen } from '@/components/Screen';
 import { Chips, DemoNotice } from '@/components/ui';
 import { useMatches } from '@/lib/matches';
-import { colors } from '@/lib/theme';
+import { colors, size } from '@/lib/theme';
 import type { Sport } from '@/lib/types';
 
 export default function Sports() {
@@ -31,5 +32,5 @@ export default function Sports() {
 }
 
 const styles = StyleSheet.create({
-  search: { backgroundColor: colors.card, borderRadius: 12, marginHorizontal: 14, marginTop: 10, paddingHorizontal: 14, height: 46, color: colors.text, fontSize: 16 },
+  search: { backgroundColor: colors.card, borderRadius: 12, marginHorizontal: 14, marginTop: 10, paddingHorizontal: 14, height: 46, color: colors.text, fontSize: size.md },
 });

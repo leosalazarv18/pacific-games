@@ -1,6 +1,7 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '@/components/Text';
 import { Screen } from '@/components/Screen';
 import { Button, Card, DemoNotice, Empty, SectionTitle } from '@/components/ui';
 import { api } from '@/lib/api';
@@ -8,7 +9,7 @@ import { useAuth } from '@/lib/auth';
 import { coins, wholeCoins } from '@/lib/format';
 import { useMatches } from '@/lib/matches';
 import { DAILY_BONUS, WELCOME_COINS } from '@/lib/rules';
-import { colors, fonts } from '@/lib/theme';
+import { colors, fonts, size, typography } from '@/lib/theme';
 import type { Transaction } from '@/lib/types';
 
 interface WalletData { user: { balance: number }; nextBonusAt: number; dailyBonus: number; transactions: Transaction[] }
@@ -95,10 +96,10 @@ export default function Wallet() {
 const styles = StyleSheet.create({
   hero: { backgroundColor: colors.ink, alignItems: 'center', paddingVertical: 22, paddingHorizontal: 16, borderBottomLeftRadius: 24, borderBottomRightRadius: 24 },
   heroLabel: { color: colors.secondary, fontWeight: '700' },
-  balance: { fontFamily: fonts.display, color: colors.white, fontSize: 60 },
-  title: { fontWeight: '800', color: colors.text },
-  small: { color: colors.muted, fontSize: 13, marginTop: 3, marginBottom: 8 },
+  balance: { fontFamily: fonts.display, fontSize: size.hero, lineHeight: size.hero + 4, color: colors.white, ...typography.numeric },
+  title: { fontWeight: '700', color: colors.text },
+  small: { color: colors.muted, fontSize: size.sm, marginTop: 3, marginBottom: 8 },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 4 },
-  amount: { fontWeight: '900', color: colors.text },
+  amount: { fontWeight: '700', color: colors.text },
   error: { textAlign: 'center', color: colors.negative, margin: 14, fontWeight: '700' },
 });

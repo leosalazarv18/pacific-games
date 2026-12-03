@@ -5,7 +5,7 @@ import { Text } from '@/components/Text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '@/lib/auth';
 import { coins } from '@/lib/format';
-import { colors, fonts, layout, size } from '@/lib/theme';
+import { colors, fonts, layout, radius, size, space, typography } from '@/lib/theme';
 import { LogoMark } from './art';
 
 export function Header({ back }: { back?: boolean }) {
@@ -17,14 +17,11 @@ export function Header({ back }: { back?: boolean }) {
         <Pressable
           accessibilityLabel={back ? 'Back' : 'Open menu'} accessibilityRole="button" style={styles.round}
           onPress={() => (back ? (router.canGoBack() ? router.back() : router.replace('/')) : router.push('/menu'))}>
-          <Ionicons name={back ? 'chevron-back' : 'menu'} size={22} color={colors.white} />
+          <Ionicons name={back ? 'chevron-back' : 'menu'} size={24} color={colors.white} />
         </Pressable>
         <View style={styles.brand} accessible accessibilityLabel="Pacific Games">
-          <LogoMark size={34} />
-          <View>
-            <Text style={styles.brandTop}>PACIFIC</Text>
-            <Text style={styles.brandBottom}>GAMES</Text>
-          </View>
+          <LogoMark size={28} />
+          <Text numberOfLines={1} style={styles.wordmark}>Pacific <Text style={styles.wordmarkSoft}>Games</Text></Text>
         </View>
         {user ? (
           <Pressable style={styles.balance} onPress={() => router.navigate('/wallet')} accessibilityRole="button"
@@ -50,19 +47,23 @@ export function Header({ back }: { back?: boolean }) {
 }
 
 const styles = StyleSheet.create({
-  header: { backgroundColor: colors.ink, paddingHorizontal: 14, paddingBottom: 10 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 10, width: '100%', maxWidth: layout.maxWidth - 28, alignSelf: 'center' },
-  round: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.inkSoft, alignItems: 'center', justifyContent: 'center' },
-  brand: { flexDirection: 'row', alignItems: 'center', gap: 7, flex: 1 },
-  brandTop: { fontFamily: fonts.display, color: colors.white, fontSize: size.lg, lineHeight: size.lg },
-  brandBottom: { fontFamily: fonts.display, color: colors.secondary, fontSize: size.lg, lineHeight: size.lg },
-  authRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  join: { backgroundColor: colors.primary, borderRadius: 20, paddingHorizontal: 16, minHeight: 38, justifyContent: 'center' },
+  header: { backgroundColor: colors.ink, paddingHorizontal: space.sm, paddingBottom: space.sm },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.xs, width: '100%', maxWidth: layout.maxWidth - space.lg, alignSelf: 'center', minHeight: 44 },
+  // Plain icon button: a 44pt target with no filled circle behind it.
+  round: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  brand: { flexDirection: 'row', alignItems: 'center', gap: space.sm, flex: 1 },
+  wordmark: { flexShrink: 1, fontFamily: fonts.display, color: colors.white, fontSize: 22, lineHeight: 24, letterSpacing: 0.3 },
+  wordmarkSoft: { color: colors.onInkMuted },
+  authRow: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
+  join: { backgroundColor: colors.primary, borderRadius: radius.sm, paddingHorizontal: space.lg, minHeight: 36, justifyContent: 'center' },
   joinText: { color: colors.ink, fontWeight: '700' },
-  signIn: { paddingHorizontal: 8, minHeight: 38, justifyContent: 'center' },
-  signInText: { color: colors.white, fontWeight: '700' },
-  balance: { flexDirection: 'row', alignItems: 'center', gap: 7, backgroundColor: colors.inkSoft, borderRadius: 20, paddingHorizontal: 10, minHeight: 38 },
-  coin: { width: 20, height: 20, borderRadius: 10, backgroundColor: colors.highlight, alignItems: 'center', justifyContent: 'center' },
-  coinText: { color: colors.ink, fontWeight: '700', fontSize: size.xs },
-  balanceText: { color: colors.white, fontWeight: '700' },
+  signIn: { paddingHorizontal: space.md, minHeight: 36, justifyContent: 'center' },
+  signInText: { color: colors.white, fontWeight: '600' },
+  balance: {
+    flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 36, paddingHorizontal: space.md,
+    borderRadius: radius.sm, borderWidth: 1, borderColor: colors.inkSoft,
+  },
+  coin: { width: 18, height: 18, borderRadius: radius.round, backgroundColor: colors.highlight, alignItems: 'center', justifyContent: 'center' },
+  coinText: { color: colors.ink, fontWeight: '700', fontSize: size.xs, lineHeight: 14 },
+  balanceText: { color: colors.white, fontWeight: '600', ...typography.numeric },
 });

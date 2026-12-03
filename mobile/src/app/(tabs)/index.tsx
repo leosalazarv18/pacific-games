@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { Text } from '@/components/Text';
 import { BannerArt, Crest, Inky, SportBall, type BannerKind } from '@/components/art';
-import { MatchCard } from '@/components/MatchCard';
+import { MatchGroup } from '@/components/MatchList';
 import { Screen } from '@/components/Screen';
 import { DemoNotice, SectionTitle } from '@/components/ui';
 import Svg from 'react-native-svg';
@@ -90,7 +90,9 @@ export default function Home() {
       </ScrollView>
 
       <SectionTitle title="Live right now" action="All live" onAction={() => router.navigate('/live')} />
-      {live.map((m) => <MatchCard key={m.id} match={m} />)}
+      {[...new Set(live.map((m) => m.league))].map((league) => (
+        <MatchGroup key={league} title={league} matches={live.filter((m) => m.league === league)} />
+      ))}
       <DemoNotice />
     </Screen>
   );

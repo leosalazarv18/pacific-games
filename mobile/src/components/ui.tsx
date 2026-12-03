@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import type { ComponentProps, ReactNode } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { Text } from '@/components/Text';
-import { colors, size, typography } from '@/lib/theme';
+import { colors, size, space, typography } from '@/lib/theme';
 
 export type IconName = ComponentProps<typeof Ionicons>['name'];
 
@@ -40,18 +40,19 @@ export function SectionTitle({ title, action, onAction }: { title: string; actio
   );
 }
 
+/** Underlined tabs for switching views within a screen; matches the tab bar's active marker. */
 export function Chips<T extends string>({ options, value, onChange }: {
   options: { value: T; label: string; icon?: IconName }[]; value: T; onChange: (v: T) => void;
 }) {
   return (
-    <View style={styles.chips}>
+    <View style={styles.chips} role="tablist">
       {options.map((option) => {
         const active = option.value === value;
         return (
           <Pressable key={option.value} onPress={() => onChange(option.value)} accessibilityRole="tab"
             accessibilityState={{ selected: active }} style={[styles.chip, active && styles.chipActive]}>
-            {option.icon && <Ionicons name={option.icon} size={16} color={active ? colors.white : colors.muted} />}
-            <Text style={[styles.chipText, active && { color: colors.white }]}>{option.label}</Text>
+            {option.icon && <Ionicons name={option.icon} size={16} color={active ? colors.text : colors.muted} />}
+            <Text style={[styles.chipText, active && styles.chipTextActive]}>{option.label}</Text>
           </Pressable>
         );
       })}
@@ -94,10 +95,17 @@ const styles = StyleSheet.create({
   section: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginHorizontal: 16, marginTop: 22 },
   sectionTitle: { ...typography.title, color: colors.text },
   sectionAction: { color: colors.link, fontWeight: '700' },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginHorizontal: 14, marginTop: 12 },
-  chip: { flexDirection: 'row', gap: 6, alignItems: 'center', backgroundColor: colors.card, borderRadius: 20, paddingHorizontal: 14, minHeight: 38 },
-  chipActive: { backgroundColor: colors.ink },
-  chipText: { color: colors.muted, fontWeight: '700' },
+  chips: {
+    flexDirection: 'row', gap: space.xl, marginHorizontal: space.lg, marginTop: space.sm,
+    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line,
+  },
+  chip: {
+    flexDirection: 'row', gap: space.xs + 2, alignItems: 'center', minHeight: 44,
+    borderBottomWidth: 2, borderBottomColor: 'transparent', marginBottom: -StyleSheet.hairlineWidth,
+  },
+  chipActive: { borderBottomColor: colors.ink },
+  chipText: { color: colors.muted, fontWeight: '500' },
+  chipTextActive: { color: colors.text, fontWeight: '700' },
   empty: { alignItems: 'center', gap: 8, padding: 36 },
   emptyTitle: { fontSize: size.lg, fontWeight: '700', color: colors.text, textAlign: 'center' },
   emptyText: { color: colors.muted, textAlign: 'center', lineHeight: 20 },

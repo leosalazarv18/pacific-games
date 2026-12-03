@@ -9,10 +9,11 @@ A fullstack sportsbook **demo** for a developer portfolio: an Expo (React Native
 ![Home, live match, bet slip and settled bet](docs/showcase.png)
 
 ## Features
-- Home with story shortcuts, promo banners, upcoming fixtures and live matches
-- Live and upcoming football and basketball, with search
+- Home with sport shortcuts (live counts), a welcome or daily-bonus panel, fixtures starting soon and matches in play
+- Live and upcoming football and basketball in league panels with 1 X 2 price columns, with search
 - Match page: live clock, pitch/court tracker, markets, and football stats and timeline
 - Bet slip: singles and combos, odds-change confirmation, suspended markets, booking codes
+- My bets as receipts: per-selection results, stake and return
 - Demo accounts (18+ confirmation), coin wallet, daily bonus, activity ledger, bet history
 - Responsive layout: phone-first, with a centred column on tablets and desktop browsers
 
@@ -21,7 +22,7 @@ More screens are in [`docs/screenshots`](docs/screenshots).
 ## Stack
 | Layer | Tech |
 |---|---|
-| Mobile | Expo SDK 58, React Native 0.88, TypeScript, Expo Router, react-native-svg, SecureStore |
+| Mobile | Expo SDK 58, React Native 0.88, TypeScript, Expo Router, react-native-svg, SecureStore, Archivo and Big Shoulders fonts |
 | API | Node.js, Express 5, TypeScript, built-in `node:sqlite` |
 | Tests | `node:test` API integration tests |
 
@@ -82,8 +83,13 @@ Design decisions worth discussing in an interview:
   approximation. Markets suspend after goals and near full time. It is a simulation, not a real trading model.
 - **Security basics.** scrypt password hashes, hashed session tokens, rate-limited sign-in, SecureStore on device.
   Unknown usernames are checked against a dummy hash so timing does not reveal which accounts exist.
-- **Design tokens.** Screens use colour roles (`ink`, `primary`, `positive`...) from `theme.ts`, never raw values;
-  every text/background pair meets WCAG AA contrast.
+- **Design system in one file.** `theme.ts` holds colour roles (`ink`, `primary`, `positive`...), a six-step type
+  scale, spacing and three corner radii; screens never use raw values. Neutral ink and paper carry the layout, one
+  vermilion accent marks the main action and live play, and green/red only mean results or price moves. Every
+  text/background pair meets WCAG AA contrast.
+- **Typography that works on every platform.** Custom fonts ship one file per weight, so `components/Text.tsx`
+  maps `fontWeight` to the right Archivo file. Prices and amounts use tabular figures, so columns line up and
+  odds don't shift as they change.
 
 ## API
 | Method | Path | Auth |

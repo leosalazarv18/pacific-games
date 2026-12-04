@@ -100,7 +100,21 @@ Design decisions worth discussing in an interview:
 | GET | `/api/matches`, `/api/booking-codes/:code` | |
 | POST | `/api/booking-codes` | |
 
+## Deploy on Render
+`render.yaml` describes one free web service. Its build exports the web app, and the server then serves both the app and
+`/api` from the same address. In Render choose **New → Blueprint** and pick this repository.
+
+To try the same setup locally:
+
+```bash
+cd mobile && npx expo export --platform web
+cd ../server && WEB_DIR=../mobile/dist npm start   # http://localhost:4000
+```
+
+On the free plan the service sleeps after about 15 minutes without visitors, so the first visit after that is slow. It
+also has no persistent disk, so accounts and bets reset on every restart or deploy.
+
 ## Limits and next steps
-- Built for local demos. Hosting it publicly needs HTTPS, restricted CORS, a managed database and shared rate limiting.
+- Built as a demo. A real public service would need restricted CORS, a managed database and shared rate limiting.
 - The app polls every 2 seconds; WebSockets or SSE would be the next step.
 - Not included yet: casino lobby, promotions/missions, early cash-out, password reset.

@@ -20,6 +20,6 @@ setInterval(() => {
   last = now;
 }, TICK_MS);
 
-createApp(db, store).listen(PORT, '0.0.0.0', () => {
+createApp(db, store, { webDir: process.env.WEB_DIR }).listen(PORT, '0.0.0.0', () => {
   console.log(`Pacific Games API on http://localhost:${PORT} (simulation speed ×${SPEED})`);
 });

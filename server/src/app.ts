@@ -1,4 +1,5 @@
 import cors from 'cors';
+import { join, resolve } from 'node:path';
 import express, { type ErrorRequestHandler, type Request } from 'express';
 import { authenticate, getUser, login, logout, register } from './auth.ts';
 import { createBookingCode, listBets, loadBookingCode, placeBet } from './bets.ts';
@@ -8,7 +9,8 @@ import { rateLimit } from './rateLimit.ts';
 import type { Store } from './store.ts';
 import { claimDailyBonus, getWallet } from './wallet.ts';
 
-export function createApp(db: Db, store: Store) {
+/** `webDir`: a built web app (`expo export`) to serve beside the API, so one service hosts both. */
+export function createApp(db: Db, store: Store, { webDir }: { webDir?: string } = {}) {
   const app = express();
   app.use(cors());
   app.use(express.json({ limit: '16kb' }));
@@ -54,6 +56,16 @@ export function createApp(db: Db, store: Store) {
   app.get('/api/booking-codes/:code', (req, res) => {
     res.json({ picks: loadBookingCode(db, store.matches, String(req.params.code)) });
   });
+
+  if (webDir) {
+    const root = resolve(webDir);
+    app.use(express.static(root));
+    // Client-side routes such as /match/12 load the app shell; unknown /api paths stay 404.
+    app.get('/{*path}', (req, res, next) => {
+      if (req.path.startsWith('/api/')) return next();
+      res.sendFile(join(root, 'index.html'));
+    });
+  }
 
   const onError: ErrorRequestHandler = (error, _req, res, _next) => {
     if (error instanceof ApiError) {

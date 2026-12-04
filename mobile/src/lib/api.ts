@@ -1,9 +1,13 @@
 import Constants from 'expo-constants';
 import { Platform } from 'react-native';
 
-/** Uses EXPO_PUBLIC_API_URL, or else port 4000 on the machine that serves the app bundle. */
+/**
+ * Uses EXPO_PUBLIC_API_URL; else a production web build calls the server that served it;
+ * else port 4000 on the machine that serves the app bundle.
+ */
 function defaultBaseUrl(): string {
   if (process.env.EXPO_PUBLIC_API_URL) return process.env.EXPO_PUBLIC_API_URL;
+  if (Platform.OS === 'web' && !__DEV__) return '';
   if (Platform.OS === 'web') return `http://${window.location.hostname}:4000`;
   const host = Constants.expoConfig?.hostUri?.split(':')[0];
   return `http://${host ?? (Platform.OS === 'android' ? '10.0.2.2' : 'localhost')}:4000`;

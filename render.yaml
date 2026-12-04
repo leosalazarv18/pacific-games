@@ -1,0 +1,14 @@
+# Render Blueprint: one free web service that serves the web app and the API from the same address.
+services:
+  - type: web
+    name: pacific-games
+    runtime: node
+    plan: free
+    buildCommand: cd mobile && npm ci && npx expo export --platform web && cd ../server && npm ci
+    startCommand: cd server && npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: WEB_DIR
+        value: ../mobile/dist

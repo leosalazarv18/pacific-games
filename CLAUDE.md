@@ -23,9 +23,16 @@ server/src/odds.ts      pricing and grading (pure)
 server/src/bets.ts      coupon validation, placement, settlement
 server/src/wallet.ts    balance, ledger, daily bonus
 server/src/auth.ts      accounts and sessions
+server/src/store.ts     match state: load, advance, settle, save
+server/src/db.ts        SQLite schema and the transaction() helper
+server/src/errors.ts    ApiError
+server/src/rateLimit.ts in-memory per-visitor limiter
+server/src/teams.ts     fictional leagues and clubs
 server/src/rules.ts     limits shared with the app: constants and pure functions only, no imports
 server/src/types.ts     the API contract; the app imports it as types only
-server/test/            one node:test suite per module, plus api.test.ts for HTTP; helpers.ts for fixtures
+server/test/            unit suites for the pure modules (odds, rules, bets, engine, rateLimit);
+                        api.test.ts covers everything over HTTP, including auth, wallet and store;
+                        helpers.ts holds the fixtures
 mobile/src/app/         screens (Expo Router)
 mobile/src/lib/         API client, auth, match feed, bet slip state, theme
 ```
@@ -43,7 +50,9 @@ mobile/src/lib/         API client, auth, match feed, bet slip state, theme
   Every new code goes in the README's error table.
 - `rules.ts` stays free of imports and Node APIs, because the app bundles it.
 - The API runs with Node's type stripping, so use only erasable TypeScript: no `enum`, no `namespace`,
-  no constructor parameter properties in `server/src`.
+  no constructor parameter properties in `server/src`. `erasableSyntaxOnly` in tsconfig makes `tsc` enforce it.
+- HTTP tests get a fresh visitor address per call (see helpers.ts), so rate limits never leak between tests;
+  a rate-limit test passes `trustProxy` and sends its own address.
 
 ## Checks
 

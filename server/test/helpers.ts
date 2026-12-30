@@ -10,8 +10,16 @@ export function seededRng(seed = 7) {
   return () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
 }
 
-/** Starts the API on a free port with an in-memory database. Call `close()` when done. */
+let visitor = 0;
+
+/**
+ * Starts the API on a free port with an in-memory database. Call `close()` when done.
+ * Unless the test sets `trustProxy` itself, each `call()` comes from a new visitor address, so the rate
+ * limiters never carry over from one test to the next; rate-limit tests send their own address.
+ */
 export async function startApi(options: AppOptions = {}) {
+  const ownAddresses = options.trustProxy === undefined;
+  if (ownAddresses) options = { ...options, trustProxy: 1 };
   const db = openDb(':memory:');
   const store = createStore(db, 15, seededRng());
   const server = createApp(db, store, options).listen(0);
@@ -22,7 +30,11 @@ export async function startApi(options: AppOptions = {}) {
   async function call(path: string, body?: unknown, auth: string | null = token, method?: string) {
     const res = await fetch(`${origin}/api${path}`, {
       method: method ?? (body === undefined ? 'GET' : 'POST'),
-      headers: { 'content-type': 'application/json', ...(auth ? { authorization: `Bearer ${auth}` } : {}) },
+      headers: {
+        'content-type': 'application/json',
+        ...(auth ? { authorization: `Bearer ${auth}` } : {}),
+        ...(ownAddresses ? { 'x-forwarded-for': `198.51.100.${visitor++ % 250}` } : {}),
+      },
       body: body === undefined ? undefined : JSON.stringify(body),
     });
     return { status: res.status, headers: res.headers, body: (await res.json().catch(() => null)) as any };

@@ -1,5 +1,5 @@
 import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Text } from '@/components/Text';
 import { Screen } from '@/components/Screen';
@@ -25,13 +25,20 @@ export default function Wallet() {
   // the previous user's data is never shown.
   const [loaded, setLoaded] = useState<{ token: string | null; data: WalletData } | null>(null);
   const wallet = loaded && loaded.token === token ? loaded.data : null;
+  // The session a response is for may have ended while it was loading; a late answer must not replace a newer one.
+  const currentToken = useRef(token);
+  useEffect(() => { currentToken.current = token; }, [token]);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(async () => {
     if (!token) return;
-    try { setLoaded({ token, data: await api<WalletData>('/wallet', { token }) }); setError(null); }
-    catch (e) { setError((e as Error).message); }
+    try {
+      const data = await api<WalletData>('/wallet', { token });
+      if (currentToken.current === token) { setLoaded({ token, data }); setError(null); }
+    } catch (e) {
+      if (currentToken.current === token) setError((e as Error).message);
+    }
   }, [token]);
 
   // Reload when the screen is focused, and again when settlement changes the balance:

@@ -31,7 +31,9 @@ test('a basketball game never ends level', () => {
     const m = createMatch(league, 0, rng);
     assert.equal(m.sport, 'basketball');
     advance(m, 0, 0, 15, rng);
-    while (m.status !== 'finished') advance(m, 0, 60, 15, rng);
+    // 48 game minutes at 15× is 192 real seconds: 4 steps of 60. Bounded, so a regression fails instead of hanging.
+    for (let step = 0; step < 100 && m.status !== 'finished'; step++) advance(m, 0, 60, 15, rng);
+    assert.equal(m.status, 'finished');
     assert.notEqual(m.score.home, m.score.away);
     assert.deepEqual(m.markets, []);
   }
@@ -48,7 +50,13 @@ test('an upcoming match waits for kick-off, then goes live', () => {
 
 test('match state survives a restart', () => {
   const db = openDb(':memory:');
-  const before = createStore(db, 15, seededRng());
-  const after = createStore(db, 15, seededRng(99));
-  assert.deepEqual([...after.matches.keys()].sort(), [...before.matches.keys()].sort());
+  const first = createStore(db, 15, seededRng());
+  let at = Date.now();
+  for (let i = 0; i < 30; i++) first.tick((at += 2000), 2);
+  const snapshot = (store: typeof first) => [...store.matches.values()]
+    .map(({ id, status, clock, score, events }) => ({ id, status, clock, score, events: events.length }))
+    .sort((a, b) => a.id.localeCompare(b.id));
+  const restarted = createStore(db, 15, seededRng(99));
+  assert.ok(snapshot(first).some((m) => m.clock > 0), 'the matches had moved on before the restart');
+  assert.deepEqual(snapshot(restarted), snapshot(first));
 });

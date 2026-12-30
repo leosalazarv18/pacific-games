@@ -49,7 +49,7 @@ render.yaml      the Render deployment, built from the Dockerfile
 
 | Tool | Version | Tested with |
 |---|---|---|
-| Node.js | 22.13+ (for `node:sqlite`; 22.18+ to run the TypeScript sources without `tsx`) or 24 LTS | 22.23.5 |
+| Node.js | 22.18+ (for `node:sqlite` and for running the TypeScript sources without a build step) or 24 LTS | 22.23.5 |
 | npm | comes with Node | 10.9.9 |
 | Expo Go | supporting SDK 58, to try the app on a phone | Expo CLI 58.1.22 |
 | Docker | optional, any recent version | |
@@ -64,7 +64,7 @@ npm install
 npm run dev
 ```
 
-It listens on <http://localhost:4000> and logs one JSON line per request. Ctrl+C (SIGINT) or SIGTERM stops it cleanly: it stops the simulation, lets requests in flight finish and closes the database.
+It listens on <http://localhost:4000> and logs one JSON line per API request. Ctrl+C (SIGINT) or SIGTERM stops it cleanly: it stops the simulation, lets requests in flight finish (their connections then close instead of staying open), and closes the database. A second Ctrl+C stops it at once; anything still open after 10 seconds is cut off.
 
 | Variable | Default | Meaning |
 |---|---|---|
@@ -73,7 +73,7 @@ It listens on <http://localhost:4000> and logs one JSON line per request. Ctrl+C
 | `DB_PATH` | `data/pacific.db` | SQLite file. Delete it to reset all data |
 | `WEB_DIR` | not set | Folder with the web build of the app, served at `/`. The API behaves the same with or without it |
 | `CORS_ORIGINS` | local and private-network addresses | Comma-separated browser origins allowed to call the API from another address |
-| `TRUST_PROXY` | `0` | Number of proxies in front of the server (`1` on Render), so the rate limiter sees each visitor's own address |
+| `TRUST_PROXY` | `0` | Number of proxies in front of the server (`1` on Render), so the rate limiter sees each visitor's own address. Must be a whole number; the server refuses to start otherwise |
 
 ### App
 
@@ -130,17 +130,17 @@ npm run typecheck
 
 | Layer | Coverage | Goal |
 |---|---|---|
-| API, `server/src` | **97.0%** of lines, **95.0%** of branches, **100%** of functions | ≥ 90% lines and functions, ≥ 85% branches |
+| API, `server/src` | **97.1%** of lines, **95.0%** of branches, **100%** of functions | ≥ 90% lines and functions, ≥ 85% branches |
 | App | no automated tests yet: lint and typecheck only | see [Future improvements](#future-improvements) |
 
 `index.ts` is wiring only and has no unit tests; it is checked by the Docker smoke test in CI. Full output and the reasons for every line reported as uncovered: [docs/coverage.md](docs/coverage.md).
 
-What is tested (57 tests):
+What is tested (60 tests):
 
 - **Pricing** (`odds.test.ts`): the margin on every market, favourites, late leads, total lines, suspension rules, the Poisson distribution and the grading of every market type, including unknown markets.
 - **Rules and bets** (`rules.test.ts`, `bets.test.ts`): combo odds rounding, coupon validation (1 to 10 picks, one per match) and resolving picks against open markets only.
 - **Simulation** (`engine.test.ts`): 50 minutes of simulation (1,500 ticks) with no team in two fixtures at once, no draws in basketball, kick-off timing and state surviving a restart.
-- **HTTP API** (`api.test.ts`): sign-up and sign-in rules, sessions, placing bets (stale odds, bad stakes, overdrafts, suspended markets), settlement (wins paid once, losses, void legs, refunds), the wallet and ledger, booking codes, the error format, JSON 404 and 405, body errors, hidden 500s, serving the web build, CORS and per-visitor rate limiting behind a proxy.
+- **HTTP API** (`api.test.ts`): sign-up and sign-in rules, sessions, placing bets (stale odds, bad stakes, overdrafts, suspended markets), settlement (wins paid once, losses, void legs, refunds), the wallet and ledger, booking codes (including the 3 KB size limit and their rate limit), the error format, JSON 404 and 405, body and URL errors, hidden 500s, serving the web build, CORS and per-visitor rate limiting behind a proxy.
 
 CI runs all of this on every push, then builds the Docker image and smoke-tests the running container.
 
@@ -153,7 +153,7 @@ All paths start with `/api`. Request and response bodies are JSON. Signed-in rou
 | GET | `/health` | | | `{ "ok": true }` |
 | POST | `/auth/register` | | `username`, `email`, `password`, `isAdult` | 201, `token` and `user` |
 | POST | `/auth/login` | | `identifier` (username or email), `password` | `token` and `user` |
-| POST | `/auth/logout` | ✓ | | 204 |
+| POST | `/auth/logout` | | | 204; ends the session in the `Authorization` header, if there is one |
 | GET | `/me` | ✓ | | `user` |
 | GET | `/matches` | | | `matches` (live first) and `serverTime` |
 | GET | `/wallet` | ✓ | | `user`, `transactions`, `dailyBonus`, `nextBonusAt` |
@@ -176,7 +176,7 @@ curl -s -X POST http://localhost:4000/api/auth/register -H 'Content-Type: applic
 
 curl -s -X POST http://localhost:4000/api/bets -H 'Content-Type: application/json' -H "Authorization: Bearer $TOKEN" \
   -d '{"picks":[{"matchId":"135f5729","marketId":"1x2","selectionId":"home","odds":2.23}],"stake":500}'
-# 201 {"bet":{"id":1,"stake":500,"odds":2.23,"potentialPayout":1115,"status":"open","legs":[…]},"balance":99500}
+# 201 {"bet":{"id":1,"stake":500,"odds":2.23,"potentialPayout":1115,"status":"open","createdAt":1798621234757,"legs":[…]},"balance":99500}
 
 curl -s -X POST http://localhost:4000/api/booking-codes -H 'Content-Type: application/json' \
   -d '{"picks":[{"matchId":"135f5729","marketId":"1x2","selectionId":"home","odds":2.23}]}'
@@ -215,7 +215,7 @@ Every error has the same shape: `{ "error": { "code", "message", "details"? } }`
 | 400 | `invalid_picks` | Not 1 to 10 picks, or a booking coupon over 3 KB |
 | 400 | `same_match` | Two picks on the same match |
 | 400 | `invalid_stake` | The stake is not a whole number of cents from 100 to 1,000,000 |
-| 400 | `bad_request` | Any other malformed request |
+| 400 | `bad_request` | Any other malformed request, such as a broken percent-encoding in the URL or a corrupt compressed body |
 | 401 | `bad_credentials` | Wrong username, email or password |
 | 401 | `unauthorized` | Missing, wrong or expired session token |
 | 404 | `code_not_found` | No such booking code |
@@ -227,9 +227,9 @@ Every error has the same shape: `{ "error": { "code", "message", "details"? } }`
 | 409 | `insufficient_funds` | The balance is lower than the stake |
 | 409 | `bonus_claimed` | The daily bonus was claimed in the last 24 hours |
 | 413 | `payload_too_large` | The body is over 16 KB |
-| 415 | `bad_request` | The body uses an unsupported character set |
+| 415 | `bad_request` | The body uses an unsupported character set or `Content-Encoding` |
 | 429 | `rate_limited` | Too many sign-in or booking-code requests from one visitor |
-| 500 | `server_error` | An unexpected failure; the details are logged, never sent |
+| 500 | `server_error` | An unexpected failure; the details are logged as one JSON line, never sent |
 
 ## Design decisions and assumptions
 
@@ -255,14 +255,15 @@ Every error has the same shape: `{ "error": { "code", "message", "details"? } }`
 - **Unexpected errors are hidden.** A 500 says only "Something went wrong."; the error is logged on the server.
 - **CORS only where needed.** The hosted web app and the API share one address, and native apps don't use CORS, so by default only local and private-network origins (the Expo dev server) may call the API from another address. `CORS_ORIGINS` sets an explicit list.
 - **Rate limiting per visitor.** A fixed-window limiter slows down password guessing and booking-code spam. Behind Render's proxy, `TRUST_PROXY=1` makes it read the visitor's address from `X-Forwarded-For`; without it, every visitor would share the proxy's limit. The limiter is in memory, which suits one server.
-- **Bodies are capped at 16 KB**, and the server sets request, header and keep-alive timeouts (10 s, 5 s and 60 s).
+- **Bodies are capped at 16 KB**, and the server sets request, header and keep-alive timeouts (10 s, 5 s and 60 s), checked every second.
 - **Security basics:** scrypt password hashes, session tokens stored only as SHA-256 hashes, tokens in SecureStore on the phone. Unknown usernames are checked against a dummy hash, so the response time doesn't reveal which accounts exist.
 
 **Serving and operations**
 
 - **One address in production.** The API serves the web build from `WEB_DIR`. `/api` routes always come first, and other paths such as `/match/abc` load the app shell so deep links work.
 - **No build step for the API.** Node 22.18+ runs the TypeScript sources directly by removing the types, so production needs neither `tsc` output nor `tsx`. The code uses only syntax that can be erased this way.
-- **JSON logs, one line per request** (the 2-second match feed is left out unless it fails), and a clean shutdown on SIGTERM, which Render and Docker send before stopping a container.
+- **JSON logs, one line per API request** (the 2-second match feed is left out unless it fails), and unexpected errors as one JSON line too.
+- **A clean shutdown on SIGTERM**, which Render and Docker send before stopping a container. Requests in flight finish and their connections are told to close; otherwise Render's kept-alive connections would hold the server open until it was killed.
 
 **App**
 
@@ -272,8 +273,20 @@ Every error has the same shape: `{ "error": { "code", "message", "details"? } }`
 
 **Tooling**
 
-- **oxlint** for both parts, with no warnings allowed. Rules that don't fit are turned off in `.oxlintrc.json`, with the reason next to them or in this README: Express 5 forwards errors from async handlers itself, and `expo-status-bar` takes a string `style`.
-- **TypeScript `strict`** in both parts. The app imports the API's types (`server/src/types.ts`) as types only, so the contract is checked at compile time on both sides.
+- **oxlint** for both parts, with no warnings allowed. The rules turned off in `.oxlintrc.json`, and why:
+
+  | Rule | Where | Why it is off |
+  |---|---|---|
+  | `oxc/no-async-endpoint-handlers` | API | Written for Express 4. Express 5 sends a rejected promise from an async handler to the error handler |
+  | `no-console` | API | The server logs JSON lines to stdout and stderr on purpose |
+  | `react/react-in-jsx-scope` | app | The current JSX transform does not need `React` in scope |
+  | `react/style-prop-object` | app | `expo-status-bar` takes a string `style`, such as `"light"` |
+  | `react/no-unstable-nested-components` (`allowAsProps`) | app | Expo Router's `tabBar` prop takes a render function by design |
+  | `unicorn/consistent-function-scoping` | both | Small helpers stay next to the code that uses them, for reading order |
+  | `unicorn/no-array-sort`, `unicorn/no-array-reverse` | both | Only used on arrays just built for that purpose, such as `[...list].sort()` |
+
+  The wallet screen has one disabled line: its effect lists the balance as a deliberate trigger to reload, and the comment above it says so.
+- **TypeScript `strict`** in both parts. The app imports the API's types (`server/src/types.ts`) as types only, so the contract is checked at compile time on both sides. The API also sets `erasableSyntaxOnly`, so `tsc` rejects any syntax that Node's type stripping could not run.
 
 ## Future improvements
 

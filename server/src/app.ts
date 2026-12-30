@@ -111,7 +111,8 @@ export function createApp(db: Db, store: Store, { webDir, corsOrigins, trustProx
     } else if (error?.status >= 400 && error?.status < 500) {
       res.status(error.status).json({ error: { code: 'bad_request', message: 'Invalid request.' } });
     } else {
-      console.error(error);
+      // One JSON line, like the request log; the stack stays on the server.
+      console.error(JSON.stringify({ time: new Date().toISOString(), msg: 'unexpected error', error: error?.stack ?? String(error) }));
       res.status(500).json({ error: { code: 'server_error', message: 'Something went wrong.' } });
     }
   };

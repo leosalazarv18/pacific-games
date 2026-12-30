@@ -94,6 +94,7 @@ describe('API', () => {
 
   describe('placing bets', () => {
     test('the server rejects stale odds, bad stakes and overdrafts without charging', async () => {
+      const start = await balance();
       const pick = pickFor(openMatch(api));
       const stale = await api.call('/bets', { picks: [{ ...pick, odds: 500 }], stake: 1000 });
       assert.equal(stale.status, 409);
@@ -103,7 +104,7 @@ describe('API', () => {
       assert.equal((await api.call('/bets', { picks: [pick], stake: 10.5 })).body.error.code, 'invalid_stake');
       assert.equal((await api.call('/bets', { picks: [pick], stake: 900_000 })).body.error.code, 'insufficient_funds');
       assert.equal((await api.call('/bets', { picks: [pick, pick], stake: 100 })).body.error.code, 'same_match');
-      assert.equal(await balance(), 100_000);
+      assert.equal(await balance(), start, 'nothing was charged');
     });
 
     test('a suspended market cannot be bet on', async () => {
@@ -205,6 +206,14 @@ describe('API', () => {
       assert.equal((await api.call('/booking-codes/ZZZZZZ', undefined, null)).body.error.code, 'code_not_found');
     });
 
+    test('a coupon over 3 KB is refused', async () => {
+      const long = (i: number) => ({ matchId: `m${i}-${'x'.repeat(300)}`, marketId: '1x2', selectionId: 'home', odds: 2 });
+      const res = await api.call('/booking-codes', { picks: Array.from({ length: 10 }, (_, i) => long(i)) }, null);
+      assert.equal(res.status, 400);
+      assert.equal(res.body.error.code, 'invalid_picks');
+      assert.equal(res.body.error.message, 'Coupon is too large.');
+    });
+
     test('closed selections drop out of a loaded code', async () => {
       const m = openMatch(api);
       const { body } = await api.call('/booking-codes', { picks: [pickFor(m)] }, null);
@@ -249,6 +258,12 @@ describe('API', () => {
       });
       assert.equal(latin1.status, 415, 'other body errors keep their status');
       assert.equal((await latin1.json()).error.code, 'bad_request');
+    });
+
+    test('a malformed URL is a plain 400 bad_request', async () => {
+      const res = await api.call('/booking-codes/%ZZ', undefined, null);
+      assert.equal(res.status, 400);
+      assert.equal(res.body.error.code, 'bad_request');
     });
 
     test('an unexpected failure is a 500 that hides the details', async (t) => {
@@ -304,6 +319,17 @@ describe('API options', () => {
       assert.equal(await preflight(configured, 'http://localhost:8081'), null);
     } finally {
       await Promise.all([local.close(), configured.close()]);
+    }
+  });
+
+  test('booking codes are rate-limited too', async () => {
+    const api = await startApi({ trustProxy: 0 });
+    const create = async () => (await api.call('/booking-codes', { picks: [pickFor(openMatch(api))] }, null)).status;
+    try {
+      for (let i = 0; i < 30; i++) assert.equal(await create(), 201);
+      assert.equal(await create(), 429);
+    } finally {
+      await api.close();
     }
   });
 

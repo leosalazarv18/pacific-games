@@ -4,6 +4,8 @@
 **/data
 **/*.db*
 **/coverage
+# A developer's mobile/.env would point the web build at their own machine instead of the same origin.
+**/.env*
 .git
 .github
 docs/screenshots

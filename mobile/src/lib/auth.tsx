@@ -30,9 +30,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const saved = await storage.get(KEY);
       if (!saved) return;
       try {
-        const { user } = await api<{ user: User }>('/me', { token: saved });
+        const me = await api<{ user: User }>('/me', { token: saved });
         setToken(saved);
-        setUser(user);
+        setUser(me.user);
       } catch (error) {
         // Keep the token if the server is merely unreachable.
         if (error instanceof ApiError && error.status === 401) await clear();

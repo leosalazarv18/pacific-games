@@ -16,7 +16,7 @@ function defaultBaseUrl(): string {
 export const API_URL = defaultBaseUrl();
 
 export class ApiError extends Error {
-  constructor(public status: number, public code: string, message: string, public details?: any) {
+  constructor(public status: number, public code: string, message: string, public details?: { odds?: { matchId: string; marketId: string; selectionId: string; odds: number }[] }) {
     super(message);
   }
 }

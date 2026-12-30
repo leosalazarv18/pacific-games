@@ -1,0 +1,11 @@
+**/node_modules
+**/dist
+**/.expo
+**/data
+**/*.db*
+**/coverage
+.git
+.github
+docs/screenshots
+*.md
+!mobile/**/*.md

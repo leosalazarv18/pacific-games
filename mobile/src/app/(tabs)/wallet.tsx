@@ -1,5 +1,5 @@
 import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Text } from '@/components/Text';
 import { Screen } from '@/components/Screen';
@@ -21,25 +21,29 @@ const LABEL = {
 export default function Wallet() {
   const { user, token, setBalance, signOut } = useAuth();
   const { serverTime } = useMatches();
-  const [wallet, setWallet] = useState<WalletData | null>(null);
+  // The wallet is stored with the session it belongs to, so after a sign-out or a switch of account
+  // the previous user's data is never shown.
+  const [loaded, setLoaded] = useState<{ token: string | null; data: WalletData } | null>(null);
+  const wallet = loaded && loaded.token === token ? loaded.data : null;
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(async () => {
     if (!token) return;
-    try { setWallet(await api<WalletData>('/wallet', { token })); setError(null); }
+    try { setLoaded({ token, data: await api<WalletData>('/wallet', { token }) }); setError(null); }
     catch (e) { setError((e as Error).message); }
   }, [token]);
 
-  useEffect(() => { setWallet(null); }, [token]);
-  // Reload when the screen is focused, and when settlement changes the balance.
+  // Reload when the screen is focused, and again when settlement changes the balance:
+  // the balance is not read inside, it is listed on purpose as a trigger.
+  // oxlint-disable-next-line react-hooks/exhaustive-deps, react/memo-dependencies
   useFocusEffect(useCallback(() => { load(); }, [load, user?.balance]));
 
   async function claim() {
     setBusy(true);
     try {
       const data = await api<WalletData>('/wallet/daily-bonus', { token, method: 'POST' });
-      setWallet(data);
+      setLoaded({ token, data });
       setBalance(data.user.balance);
     } catch (e) { setError((e as Error).message); }
     finally { setBusy(false); }

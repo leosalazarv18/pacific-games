@@ -9,7 +9,7 @@ const MatchesContext = createContext<MatchesState>({ matches: [], serverTime: Da
 
 /** Polls the live feed. Pauses in the background and never overlaps requests. */
 export function MatchesProvider({ children }: { children: ReactNode }) {
-  const [state, setState] = useState<MatchesState>({ matches: [], serverTime: Date.now(), loading: true, error: null });
+  const [state, setState] = useState<MatchesState>(() => ({ matches: [], serverTime: Date.now(), loading: true, error: null }));
 
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout>;

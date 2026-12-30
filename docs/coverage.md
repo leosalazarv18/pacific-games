@@ -1,11 +1,11 @@
 # Test coverage
 
 Recorded on 2026-12-30 with Node 22.23.5 and tsx 4.23.15, using Node's built-in test runner and its coverage
-(`--experimental-test-coverage`). All 60 tests in 15 suites pass.
+(`--experimental-test-coverage`). All 61 tests in 15 suites pass.
 
 | Layer | Scope | Coverage | Goal (enforced) |
 |---|---|---|---|
-| API | `server/src` (all logic) | **97.1%** of lines, **95.0%** of branches, **100%** of functions | ≥ 90% lines, ≥ 85% branches, ≥ 90% functions |
+| API | `server/src` (all logic) | **97.2%** of lines, **95.1%** of branches, **100%** of functions | ≥ 90% lines, ≥ 85% branches, ≥ 90% functions |
 | API | `server/src/index.ts` | not measured | wiring only; checked by the Docker smoke test in CI |
 | App | `mobile/src` | no automated tests yet | lint and typecheck only |
 
@@ -28,7 +28,7 @@ the branch and function figures do not.
 # file          | line % | branch % | funcs % | uncovered lines
 # --------------------------------------------------------------
 # src           |        |          |         |
-#  app.ts       |  97.32 |    90.57 |  100.00 | 146-149
+#  app.ts       |  97.40 |    91.38 |  100.00 | 151-154
 #  auth.ts      |  99.00 |    87.18 |  100.00 | 97
 #  bets.ts      |  99.36 |    93.33 |  100.00 | 149
 #  db.ts        | 100.00 |   100.00 |  100.00 |
@@ -36,12 +36,12 @@ the branch and function figures do not.
 #  errors.ts    |  72.22 |   100.00 |  100.00 | 1-5
 #  odds.ts      |  97.69 |   100.00 |  100.00 | 1 3 119
 #  rateLimit.ts |  92.86 |    90.91 |  100.00 | 1 11
-#  rules.ts     |  70.83 |   100.00 |  100.00 | 1-5 7 22
+#  rules.ts     |  75.00 |   100.00 |  100.00 | 1-5 7
 #  store.ts     |  96.88 |   100.00 |  100.00 | 32
 #  teams.ts     |  95.35 |   100.00 |  100.00 | 1 3
 #  wallet.ts    |  96.97 |   100.00 |  100.00 | 23
 # --------------------------------------------------------------
-# all files     |  97.10 |    95.01 |  100.00 |
+# all files     |  97.22 |    95.09 |  100.00 |
 ```
 
 ## Why some lines show as uncovered
@@ -54,7 +54,7 @@ move between about 97.1% and 97.9%; across runs, every line reported is one of t
 
 | Lines | What they are |
 |---|---|
-| `app.ts` 146–149 | the `RouteLayer` interface, a type only |
+| `app.ts` 151–154 | the `RouteLayer` interface, a type only |
 | `errors.ts` 1–4, `rules.ts` 1–5 and 7, `odds.ts` 3, `teams.ts` 3 | comments |
 | `errors.ts` 5 | the `class ApiError` line; every test of an error constructs it |
 | `odds.ts` 1, `rateLimit.ts` 1, `teams.ts` 1 | `import type`, removed at run time |

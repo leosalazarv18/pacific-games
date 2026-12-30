@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, describe, test } from 'node:test';
@@ -300,9 +300,19 @@ describe('API options', () => {
       const missing = await get('/api/nope');
       assert.equal(missing.status, 404);
       assert.equal((await missing.json()).error.code, 'not_found', 'API paths never fall back to the app');
+      rmSync(join(dir, 'index.html'));
+      const gone = await get('/match/abc123');
+      assert.equal(gone.status, 404, 'a web build removed while running is a 404, not a crash');
+      assert.equal((await gone.json()).error.code, 'not_found');
     } finally {
       await api.close();
     }
+  });
+
+  test('refuses to start when the web build is missing', async () => {
+    const empty = mkdtempSync(join(tmpdir(), 'pacific-empty-'));
+    await assert.rejects(startApi({ webDir: empty }), /WEB_DIR has no index.html/);
+    await assert.rejects(startApi({ webDir: join(empty, 'missing') }), /WEB_DIR has no index.html/);
   });
 
   test('CORS allows local development origins and the configured ones only', async () => {

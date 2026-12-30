@@ -71,7 +71,7 @@ It listens on <http://localhost:4000> and logs one JSON line per API request. Ct
 | `PORT` | `4000` | Port to listen on |
 | `SIM_SPEED` | `15` | Game seconds per real second. 15 plays a football match in 6 minutes; try `90` for a quick settlement demo |
 | `DB_PATH` | `data/pacific.db` | SQLite file. Delete it to reset all data |
-| `WEB_DIR` | not set | Folder with the web build of the app, served at `/`. The API behaves the same with or without it |
+| `WEB_DIR` | not set | Folder with the web build of the app, served at `/`. The API behaves the same with or without it. The server refuses to start if the folder has no `index.html` |
 | `CORS_ORIGINS` | local and private-network addresses | Comma-separated browser origins allowed to call the API from another address |
 | `TRUST_PROXY` | `0` | Number of proxies in front of the server (`1` on Render), so the rate limiter sees each visitor's own address. Must be a whole number; the server refuses to start otherwise |
 
@@ -130,17 +130,17 @@ npm run typecheck
 
 | Layer | Coverage | Goal |
 |---|---|---|
-| API, `server/src` | **97.1%** of lines, **95.0%** of branches, **100%** of functions | ≥ 90% lines and functions, ≥ 85% branches |
+| API, `server/src` | **97.2%** of lines, **95.1%** of branches, **100%** of functions | ≥ 90% lines and functions, ≥ 85% branches |
 | App | no automated tests yet: lint and typecheck only | see [Future improvements](#future-improvements) |
 
 `index.ts` is wiring only and has no unit tests; it is checked by the Docker smoke test in CI. Full output and the reasons for every line reported as uncovered: [docs/coverage.md](docs/coverage.md).
 
-What is tested (60 tests):
+What is tested (61 tests):
 
 - **Pricing** (`odds.test.ts`): the margin on every market, favourites, late leads, total lines, suspension rules, the Poisson distribution and the grading of every market type, including unknown markets.
 - **Rules and bets** (`rules.test.ts`, `bets.test.ts`): combo odds rounding, coupon validation (1 to 10 picks, one per match) and resolving picks against open markets only.
 - **Simulation** (`engine.test.ts`): 50 minutes of simulation (1,500 ticks) with no team in two fixtures at once, no draws in basketball, kick-off timing and state surviving a restart.
-- **HTTP API** (`api.test.ts`): sign-up and sign-in rules, sessions, placing bets (stale odds, bad stakes, overdrafts, suspended markets), settlement (wins paid once, losses, void legs, refunds), the wallet and ledger, booking codes (including the 3 KB size limit and their rate limit), the error format, JSON 404 and 405, body and URL errors, hidden 500s, serving the web build, CORS and per-visitor rate limiting behind a proxy.
+- **HTTP API** (`api.test.ts`): sign-up and sign-in rules, sessions, placing bets (stale odds, bad stakes, overdrafts, suspended markets), settlement (wins paid once, losses, void legs, refunds), the wallet and ledger, booking codes (including the 3 KB size limit and their rate limit), the error format, JSON 404 and 405, body and URL errors, hidden 500s, serving the web build (and refusing to start without one), CORS and per-visitor rate limiting behind a proxy.
 
 CI runs all of this on every push, then builds the Docker image and smoke-tests the running container.
 
@@ -260,7 +260,7 @@ Every error has the same shape: `{ "error": { "code", "message", "details"? } }`
 
 **Serving and operations**
 
-- **One address in production.** The API serves the web build from `WEB_DIR`. `/api` routes always come first, and other paths such as `/match/abc` load the app shell so deep links work.
+- **One address in production.** The API serves the web build from `WEB_DIR`. `/api` routes always come first, and other paths such as `/match/abc` load the app shell so deep links work. If `WEB_DIR` has no `index.html` the server refuses to start, so a wrong setting fails the host's health check and the previous version stays live.
 - **No build step for the API.** Node 22.18+ runs the TypeScript sources directly by removing the types, so production needs neither `tsc` output nor `tsx`. The code uses only syntax that can be erased this way.
 - **JSON logs, one line per API request** (the 2-second match feed is left out unless it fails), and unexpected errors as one JSON line too.
 - **A clean shutdown on SIGTERM**, which Render and Docker send before stopping a container. Requests in flight finish and their connections are told to close; otherwise Render's kept-alive connections would hold the server open until it was killed.

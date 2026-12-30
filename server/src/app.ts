@@ -1,4 +1,5 @@
 import cors from 'cors';
+import { existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import express, { type ErrorRequestHandler, type Request, type RequestHandler } from 'express';
 import { authenticate, getUser, login, logout, register } from './auth.ts';
@@ -92,6 +93,8 @@ export function createApp(db: Db, store: Store, { webDir, corsOrigins, trustProx
 
   if (webDir) {
     const root = resolve(webDir);
+    // Fail at start-up, not on every page: a host then keeps the previous version live instead of serving errors.
+    if (!existsSync(join(root, 'index.html'))) throw new Error(`WEB_DIR has no index.html: ${root}`);
     app.use(express.static(root));
     // Client-side routes such as /match/12 load the app shell; unknown /api paths stay 404.
     app.get('/{*path}', (req, res, next) => {
@@ -108,6 +111,8 @@ export function createApp(db: Db, store: Store, { webDir, corsOrigins, trustProx
       res.status(400).json({ error: { code: 'invalid_json', message: 'The request body is not valid JSON.' } });
     } else if (error?.type === 'entity.too.large') {
       res.status(413).json({ error: { code: 'payload_too_large', message: 'The request body is larger than 16 KB.' } });
+    } else if (error?.status === 404) {
+      res.status(404).json({ error: { code: 'not_found', message: 'Not found.' } });
     } else if (error?.status >= 400 && error?.status < 500) {
       res.status(error.status).json({ error: { code: 'bad_request', message: 'Invalid request.' } });
     } else {

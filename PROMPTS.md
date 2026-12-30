@@ -57,3 +57,11 @@ reported 12 smaller findings; all were fixed:*
 - **Smaller fixes:** the CI smoke test checks that the 404 is JSON; `TRUST_PROXY` must be a whole number or the server
   refuses to start; `erasableSyntaxOnly` makes `tsc` reject syntax Node cannot run; unexpected errors are logged as
   one JSON line; the wallet ignores a response that arrives after the session changed.
+
+### Deploy check
+*After the push, CI passed (including the first real Docker build and its smoke test), but checking the live demo
+found the home page answering with an error while the API worked. Render had kept `WEB_DIR=../mobile/dist` from the
+old `render.yaml`, a path that does not exist in the Docker image. Fixed by setting `WEB_DIR=/app/web` in
+`render.yaml`, and by making the server refuse to start when `WEB_DIR` has no `index.html`, so a wrong setting now
+fails the health check and Render keeps the previous version live. A missing page is now a `not_found`, not a
+`bad_request`. 61 tests.*

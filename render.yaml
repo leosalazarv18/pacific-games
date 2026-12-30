@@ -9,6 +9,10 @@ services:
     dockerfilePath: ./Dockerfile
     healthCheckPath: /api/health
     envVars:
+      # Set explicitly: Render keeps variables from earlier versions of this file, and the old WEB_DIR pointed
+      # at the pre-Docker layout. The Dockerfile puts the web build here.
+      - key: WEB_DIR
+        value: /app/web
       # Render puts one proxy in front of the service; trust it so the rate limiter sees each visitor's address.
       - key: TRUST_PROXY
         value: "1"

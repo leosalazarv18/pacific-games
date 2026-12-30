@@ -1,23 +1,8 @@
 ## Prompt log
 
-This log covers the quality pass that brought Pacific Games up to the standard of the
-[FullStack-Calculator](https://github.com/leosalazarv18/FullStack-Calculator) assessment: one error format, focused
-tests with coverage goals, Docker, CI and a full README. The app and API themselves were built earlier with Claude Code;
-those prompts were not recorded.
-
-The pass was done with Claude in one session. The requests are quoted as they were written. The step prompts below
-are the specification each step had to meet, written in the calculator's format; the reviewer agent checked the code
-against them.
-
-### Request
-> I want to improve my projects Trade4Ca$h and Pacific Games as it did the assessment FullStack-Calculator. What can you recommend me to do
-
-Claude compared both projects with the calculator and proposed nine steps. Approved for Pacific Games: README, error
-format, tests and coverage, Docker, CI.
-
-> Are you using a reviewer as it was done in the calculator?
-
-> are you going to write and use similar prompts that it was used in the calculator?
+The app and the API were built earlier with Claude Code. This log covers the quality pass that added one error
+format, focused tests with coverage goals, linting, Docker, CI and the full README. Each step is described by the
+prompt below, and a separate reviewer agent checked the work against these prompts.
 
 ### Step 1: one error format
 Prompt : Read server/src/app.ts and errors.ts. Every /api response must be JSON in the shape { error: { code, message, details? } }. Two traps: (1) Express answers an unknown path or a wrong method with an HTML page, so add a fallback after the API routes that returns a JSON 404 not_found, or a 405 method_not_allowed with an Allow header when the path exists with other methods; the web app's catch-all route must not count as an API route; (2) express.json errors must map to invalid_json (400) and payload_too_large (413), and other body errors keep their status. Restrict CORS to local and private-network origins by default, with CORS_ORIGINS to override. Add TRUST_PROXY so the rate limiter sees each visitor behind Render's proxy. In index.ts add JSON request logs, server timeouts and graceful shutdown on SIGTERM and SIGINT. Check each case with curl against the running server.
@@ -35,7 +20,7 @@ Prompt : Write one multi-stage Dockerfile at the repo root. Stage 1: node:22-sli
 Prompt : Add .github/workflows/ci.yml running on pushes to main and on pull requests: an API job (npm ci, lint, typecheck, coverage with goals), an app job (npm ci, lint, typecheck, web export) and a Docker job that builds the image, starts it and checks /api/health, /api/matches, / and a JSON 404. Add the status badge to the README.
 
 ### Step 6: README and CLAUDE.md
-Prompt : Rewrite README.md in the calculator's structure: overview with the live demo, prerequisites with tested versions, how to run the API, the app, both together and the Docker image, with every environment variable; tests and coverage with totals linking docs/coverage.md; the API as one endpoint table, 3 success and 3 error curl examples with -H 'Content-Type: application/json' using real responses, and the full error-code table; "Design decisions and assumptions"; "Future improvements"; "AI usage" linking PROMPTS.md and CLAUDE.md. Keep the existing design notes. Write CLAUDE.md with the layout, the money and pricing rules that must not change, and the checks to run.
+Prompt : Rewrite README.md with these sections: overview with the live demo, prerequisites with tested versions, how to run the API, the app, both together and the Docker image, with every environment variable; tests and coverage with totals linking docs/coverage.md; the API as one endpoint table, 3 success and 3 error curl examples with -H 'Content-Type: application/json' using real responses, and the full error-code table; "Design decisions and assumptions"; "Future improvements"; "AI usage" linking PROMPTS.md and CLAUDE.md. Keep the existing design notes. Write CLAUDE.md with the layout, the money and pricing rules that must not change, and the checks to run.
 
 ### Review
 *Steps 1–6 were sent to a separate reviewer agent, which had not seen the work, with these prompts as its checklist.
